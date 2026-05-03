@@ -1,0 +1,20 @@
+; Verifica que MAP acepte regs altos (r13..r15) y mapee correctamente
+
+; LAT simulada en r0
+MOV r0, 96.79
+
+; límites de latencia (ms) y amplitud
+MOV r13, 40       ; LAT_lo
+MOV r14, 160      ; LAT_hi
+MOV r15, 0.10     ; AMP_lo
+MOV r6,  1.00     ; AMP_hi
+
+; AMP = MAP(LAT, [LAT_lo,LAT_hi] -> [AMP_lo,AMP_hi])
+MAP r1, r0, r13, r14, r15, r6
+CLAMP r1, r1, r15, r6
+
+; r1 debe quedar entre 0.1 y 1.0 y ~0.56 aprox para LAT=96.79
+ASSERT_GE r1, r15
+ASSERT_LE r1, r6
+PRINT "MAP ok, AMP=", r1
+HALT

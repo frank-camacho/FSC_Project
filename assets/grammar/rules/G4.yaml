@@ -1,0 +1,15 @@
+rule_id: G4
+name: MARK_to_INIT
+version: "1.0"
+status: active
+rule_type: sequence
+hard_constraint: false
+weight: 0.7
+lhs:
+  - MARK
+rhs:
+  - INIT
+constraints:
+  max_gap_ms: 900
+effect: marked_activation
+notes: Marcado seguido de disparo.

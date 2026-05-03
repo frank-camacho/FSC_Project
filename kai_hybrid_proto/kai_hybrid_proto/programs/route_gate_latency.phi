@@ -1,0 +1,43 @@
+; Lee BLE RTT (promedio móvil) y selecciona ruta {0,1} con histéresis y saturación
+
+; params
+MOV r1, 80          ; TH_FAST (ms)
+MOV r2, 120         ; TH_SLOW (ms)
+MOV r3, 0.2         ; ALPHA EWMA
+MOV r7, 0           ; ROUTE (0=rápida, 1=lenta)
+
+LOOP:
+  ; captura/actualiza latencia
+  BLE.RTT r0
+  EWMA r4, r0, r3       ; r4 = LAT_EW
+
+  ; hysteresis:
+  ; - si ya está en ruta rápida (r7==0) sólo cambia si LAT_EW > TH_SLOW
+  ; - si está en lenta (r7==1) sólo vuelve si LAT_EW < TH_FAST
+  JEQ r7, 0, FAST_CAND
+  ; ruta lenta activa -> puede volver a rápida
+  JLT r4, r1, SET_FAST
+  JMP END_DECIDE
+
+FAST_CAND:
+  ; ruta rápida activa -> podría pasar a lenta
+  JGT r4, r2, SET_SLOW
+  JMP END_DECIDE
+
+SET_FAST:
+  MOV r7, 0
+  STORE "route", r7
+  PRINT "ROUTE=FAST LAT_EW=", r4
+  JMP END_DECIDE
+
+SET_SLOW:
+  MOV r7, 1
+  STORE "route", r7
+  PRINT "ROUTE=SLOW LAT_EW=", r4
+
+END_DECIDE:
+  ; en cualquier caso, forzamos que route ∈ [0,1] (por si se manipula)
+  CLAMP r7, r7, 0, 1
+  STORE "LAT_EW", r4
+  WAIT 10            ; 10 ms por iteración (realtime)
+  JMP LOOP

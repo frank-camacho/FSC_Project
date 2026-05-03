@@ -1,0 +1,24 @@
+entity_id: R_NUM_1
+name: Runa Numerica 1
+entity_type: rune
+roles_functional:
+  - OPERAND
+  - COUNT
+operative_semantics: Activa un slot unitario dentro del carril de acumulacion aritmetica.
+visual_signature: Un lobo gaussiano localizado en el acumulador.
+temporal_signature: Pulso breve sostenido.
+relevant_parameters:
+  value: 1
+  slot_offset: 0
+  slot_x0: 18
+  slot_pitch: 10
+  lane_y: 70
+  amplitude: 0.42
+  sigma: 2.1
+  duration: 6
+primary_effects:
+  - activa una unidad del acumulador
+secondary_effects:
+  - deja memoria espacial local
+canonical_visualization: arithmetic_unit_one
+notes: Base unaria de la calculadora fluxtronica.

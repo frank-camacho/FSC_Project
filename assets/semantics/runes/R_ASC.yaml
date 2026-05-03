@@ -1,0 +1,24 @@
+entity_id: R_ASC
+name: Runa Ascendente
+entity_type: rune
+roles_functional:
+  - TRANS
+  - BUILD
+operative_semantics: Construcción progresiva que incrementa presencia e intensidad.
+visual_signature: Gradiente creciente con expansión controlada.
+temporal_signature: Incremento monotónico parcial.
+relevant_parameters:
+  x0: 48
+  y0: 48
+  amplitude: 0.9
+  sigma: 4.8
+  duration: 36
+  growth_rate: 0.08
+primary_effects:
+  - crecimiento temporal progresivo
+  - acumulación local
+secondary_effects:
+  - expansión gradual
+  - preparación de transición
+canonical_visualization: gradiente_creciente
+notes: Prepara modulación posterior.

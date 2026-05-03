@@ -1,0 +1,25 @@
+entity_id: F_SUS_OSC
+name: Fid Sostenida-Oscilación
+entity_type: fid
+roles_functional:
+  - STAB
+  - MOD
+operative_semantics: Región estable sometida a modulación periódica.
+visual_signature: Disco persistente con vibración interna.
+temporal_signature: Sostén continuo con pulsación.
+relevant_parameters:
+  x0: 48
+  y0: 48
+  amplitude: 1.3
+  sigma: 5.4
+  duration: 46
+  secondary_duration: 46
+  omega: 0.6
+  phase: 1.57079632679
+primary_effects:
+  - persistencia modulada
+secondary_effects:
+  - vibración localizada
+  - ondulación de borde
+canonical_visualization: foco_modulado
+notes: Semántica de estabilización modulada.

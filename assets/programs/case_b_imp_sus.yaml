@@ -1,0 +1,15 @@
+metadata:
+  program_id: CASE_B
+  description: R_IMP seguido por R_SUS.
+grid: {width: 96, height: 96}
+field: {frames: 100, dt: 1.0, alpha: 0.94, beta: 0.16, gamma: 0.08, eta: 1.0, nonlinearity: tanh, laplacian: von_neumann, boundary: clamp}
+events:
+  - entity_id: R_IMP
+    entity_type: rune
+    start_time: 10
+    params: {x0: 48, y0: 48, amplitude: 1.6, sigma: 4.0, duration: 1}
+  - entity_id: R_SUS
+    entity_type: rune
+    start_time: 20
+    params: {x0: 48, y0: 48, amplitude: 0.7, sigma: 6.0, duration: 40}
+render: {colormap: viridis, normalize_mode: global, fps: 20, save_frames: true, save_gif: true}

@@ -1,0 +1,23 @@
+entity_id: R_IMP
+name: Runa Impulso
+entity_type: rune
+roles_functional:
+  - INIT
+  - SIGNAL
+operative_semantics: Activación puntual de alta saliencia que dispara el campo.
+visual_signature: Flash localizado con expansión residual breve.
+temporal_signature: Pulso corto y frontal.
+relevant_parameters:
+  x0: 48
+  y0: 48
+  amplitude: 2.8
+  sigma: 3.0
+  duration: 1
+primary_effects:
+  - aumento localizado súbito
+  - disparo de propagación
+secondary_effects:
+  - halo breve
+  - eco espacial corto
+canonical_visualization: flash
+notes: Canónica para eventos disparadores.

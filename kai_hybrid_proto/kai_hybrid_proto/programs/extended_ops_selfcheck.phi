@@ -1,0 +1,35 @@
+; CLAMP / MAP / CHG / LATCH
+
+; CLAMP
+MOV r0, -5
+CLAMP r1, r0, 0, 10
+ASSERT_EQ r1, 0
+
+MOV r0, 15
+CLAMP r1, r0, 0, 10
+ASSERT_EQ r1, 10
+
+; MAP: [0..100] -> [0..1]
+MOV r0, 50
+MAP r2, r0, 0, 100, 0, 1
+ASSERT_CLOSE r2, 0.5, 1e-6
+
+; CHG detecta cambio
+CHG r3, r2
+ASSERT_EQ r3, 1
+CHG r3, r2
+ASSERT_EQ r3, 0
+MOV r2, 0.6
+CHG r3, r2
+ASSERT_EQ r3, 1
+
+; LATCH: activa con cond>0 y se queda en 1 (init=1 para “set-dominant”)
+MOV r4, 0
+LATCH r5, r4, 1
+ASSERT_EQ r5, 1
+MOV r4, 1
+LATCH r5, r4, 1
+ASSERT_EQ r5, 1
+
+PRINT "OK: extended ops"
+HALT

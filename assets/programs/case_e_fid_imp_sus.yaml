@@ -1,0 +1,11 @@
+metadata:
+  program_id: CASE_E
+  description: Fid compuesto equivalente a F_IMP_SUS.
+grid: {width: 96, height: 96}
+field: {frames: 110, dt: 1.0, alpha: 0.94, beta: 0.16, gamma: 0.08, eta: 1.0, nonlinearity: tanh, laplacian: von_neumann, boundary: clamp}
+events:
+  - entity_id: F_IMP_SUS
+    entity_type: fid
+    start_time: 10
+    params: {x0: 48, y0: 48, amplitude: 1.3, sigma: 5.0, transition_offset: 10, secondary_duration: 38}
+render: {colormap: cividis, normalize_mode: global, fps: 20, save_frames: true, save_gif: true}

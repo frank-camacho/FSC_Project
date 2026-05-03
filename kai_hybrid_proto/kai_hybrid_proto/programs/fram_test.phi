@@ -1,0 +1,20 @@
+; === ΦRAM smoke-test ===
+MEMINIT 8          ; crea memoria local de 8 celdas (0..7)
+MEMSIZE r2         ; r2 = 8
+
+; escribe y lee posiciones válidas
+MSTORE 0, 42
+MSTORE 1, 7
+MLOAD  r1, 0
+ASSERT_EQ r1, 42
+MLOAD  r3, 1
+ASSERT_EQ r3, 7
+
+; prueba clamp de dirección (999 -> índice 7)
+MSTORE 999, 13
+SUB    r5, r2, 1   ; r5 = r2 - 1 = 7
+MLOAD  r4, r5
+ASSERT_EQ r4, 13
+
+PRINT "MSZ=", r2, " MEM0=", r1, " MEM1=", r3, " MEM7=", r4
+HALT

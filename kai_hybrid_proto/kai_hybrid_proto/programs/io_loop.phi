@@ -1,0 +1,19 @@
+; Lee TEMP y conmuta LED según umbrales, con logging y verificaciones
+START:
+  IO.READ rT, "TEMP"
+  MOV rTh, 25.0
+  JGT rT, rTh, HOT
+
+COOL:
+  IO.WRITE "LED", 0
+  STORE "state", 0
+  LOG TS, rT=TEMP, "state"
+  WAIT 200
+  JMP START
+
+HOT:
+  IO.WRITE "LED", 1
+  STORE "state", 1
+  LOG TS, rT=TEMP, "state"
+  WAIT 200
+  JMP START

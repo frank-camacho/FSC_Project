@@ -1,0 +1,15 @@
+metadata:
+  program_id: CASE_C
+  description: R_ASC seguido por R_OSC.
+grid: {width: 96, height: 96}
+field: {frames: 110, dt: 1.0, alpha: 0.94, beta: 0.14, gamma: 0.08, eta: 1.0, nonlinearity: cubic, laplacian: moore, boundary: wrap}
+events:
+  - entity_id: R_ASC
+    entity_type: rune
+    start_time: 12
+    params: {x0: 48, y0: 48, amplitude: 0.45, sigma: 5.0, duration: 28, growth_rate: 0.03}
+  - entity_id: R_OSC
+    entity_type: rune
+    start_time: 44
+    params: {x0: 48, y0: 48, amplitude: 0.7, sigma: 5.0, duration: 40, omega: 0.5}
+render: {colormap: plasma, normalize_mode: global, fps: 20, save_frames: true, save_gif: true}

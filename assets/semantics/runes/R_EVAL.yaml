@@ -1,0 +1,23 @@
+entity_id: R_EVAL
+name: Runa Evaluacion
+entity_type: rune
+roles_functional:
+  - CONTROL
+  - READOUT
+operative_semantics: Estabiliza y hace legible el patron final del acumulador para el traductor de resultados.
+visual_signature: Halo amplio sobre el carril de acumulacion.
+temporal_signature: Cola de lectura al final de la expresion.
+relevant_parameters:
+  slot_count: 6
+  slot_x0: 18
+  slot_pitch: 10
+  lane_y: 70
+  amplitude: 0.12
+  sigma: 5.5
+  duration: 18
+primary_effects:
+  - favorece lectura del estado final
+secondary_effects:
+  - prolonga la huella del calculo
+canonical_visualization: arithmetic_eval_halo
+notes: Control de lectura para la calculadora fluxtronica minima.

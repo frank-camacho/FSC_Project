@@ -1,0 +1,47 @@
+metadata:
+  program_id: EXPRESSIVE_D_IMP_SUS
+  description: Caso D, R_IMP seguido de R_SUS como Fid funcional mínimo.
+grid:
+  width: 96
+  height: 96
+field:
+  frames: 120
+  dt: 1.0
+  alpha: 0.8
+  beta: 0.1
+  gamma: 0.22
+  eta: 4.0
+  nonlinearity: cubic
+  laplacian: von_neumann
+  boundary: clamp
+  state_clip: 12.0
+events:
+  - entity_id: R_IMP
+    entity_type: rune
+    start_time: 8
+    params:
+      x0: 48
+      y0: 48
+      amplitude: 2.8
+      sigma: 3.0
+      duration: 1
+  - entity_id: R_SUS
+    entity_type: rune
+    start_time: 18
+    params:
+      x0: 48
+      y0: 48
+      amplitude: 1.5
+      sigma: 5.5
+      duration: 48
+render:
+  colormap: cividis
+  normalize_mode: percentile_clip
+  fps: 20
+  save_frames: true
+  save_gif: true
+  auto_scale: true
+  percentile_low: 1.0
+  percentile_high: 99.0
+  contrast_gain: 1.45
+  visual_gamma: 0.9

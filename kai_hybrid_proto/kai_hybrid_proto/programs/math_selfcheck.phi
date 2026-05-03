@@ -1,0 +1,27 @@
+; Aritmética básica (fASM, asserts nuevos)
+
+; 1) Identidades básicas
+MOV r0, 1
+MOV r1, 1
+ADD r2, r0, r1      ; r2 = 2
+ASSERT_EQ r2, 2
+
+; 2) Pi (tolerancia con BETWEEN)
+; (si quieres exacto, cambia 3.1416 por 3.14159)
+MOV r3, 3.14159
+CLAMP r4, r3, 0, 10 ; r4 = r3 (sólo ejemplo de CLAMP)
+ASSERT_BETWEEN r3, 3.1414, 3.1417
+
+; 3) ABS / MIN / MAX
+SUB r5, r1, r2      ; r5 = -1
+ABS r6, r5          ; r6 = 1
+ASSERT_EQ r6, 1
+
+MIN r7, r2, r3      ; r7 = min(2, 3.14159) = 2
+ASSERT_EQ r7, 2
+MAX r7, r2, r3      ; r7 = max(2, 3.14159) = 3.14159
+ASSERT_GE r7, 3.1415
+
+PRINT "OK: arithmetic verified"
+HALT
+x

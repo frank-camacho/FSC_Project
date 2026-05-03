@@ -1,0 +1,59 @@
+rune_id: R_SUS
+name: Runa Sostenida
+description: Evento con energía persistente y frecuencia relativamente estable.
+modality: audio
+typical_window: 0.50
+expected_features:
+  effective_duration: 0.42
+  peak_count: 1.0
+  frequency_stability: 25.0
+canonical_prototype:
+  rms_energy: 0.18
+  peak_amplitude: 0.55
+  crest_factor: 2.10
+  zero_crossing_rate: 0.04
+  dominant_frequency: 440.0
+  spectral_centroid: 620.0
+  spectral_bandwidth: 380.0
+  spectral_rolloff: 900.0
+  spectral_flatness: 0.18
+  effective_duration: 0.42
+  energy_slope: 0.00
+  frequency_slope: 0.0
+  peak_count: 1.0
+  peak_interval: 0.0
+  energy_stability: 0.03
+  frequency_stability: 18.0
+  periodicity_score: 0.22
+relations_typical:
+  peak_gt_rms: true
+  sustained_energy: true
+  abrupt_attack: false
+  stable_frequency: true
+  rising_frequency: false
+  double_pulse_detected: false
+  oscillation_detected: false
+  monotonic_energy_increase: false
+  monotonic_frequency_increase: false
+  internal_repetition_detected: false
+relational_signature:
+  peak_gt_rms: true
+  sustained_energy: true
+  abrupt_attack: false
+  stable_frequency: true
+  rising_frequency: false
+  double_pulse_detected: false
+  oscillation_detected: false
+  monotonic_energy_increase: false
+  monotonic_frequency_increase: false
+  internal_repetition_detected: false
+tolerances:
+  effective_duration: 0.20
+  dominant_frequency: 140.0
+  frequency_stability: 40.0
+functional_role:
+  - STAB
+  - HOLD
+examples:
+  - vocal_aaaa
+  - tono_sostenido

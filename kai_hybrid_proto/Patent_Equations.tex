@@ -1,0 +1,52 @@
+\documentclass{article}
+\usepackage{amsmath}
+\begin{document}
+\section*{Mathematical Framework}
+
+\subsection*{1. Latency Observation}
+\[
+\ell_i(t) \in \mathbb{R}^+ \tag{1}
+\]
+
+\subsection*{2. Exponentially Weighted Moving Average (EWMA)}
+\[
+\hat{\ell}_i(t) = \alpha \, \ell_i(t) + (1-\alpha)\, \hat{\ell}_i(t-1), \qquad 0 < \alpha \le 1 \tag{2}
+\]
+\[
+\hat{\ell}_i(0) = \ell_i(0) \quad \text{or} \quad \hat{\ell}_i(0) = 0
+\]
+
+\subsection*{3. Latency-to-Control Parameter Mapping}
+\[
+A_i(t) = \operatorname{clamp}\Bigg(
+A_{\min} + \frac{\hat{\ell}_i(t) - \ell_{\min}}{\ell_{\max} - \ell_{\min}} (A_{\max} - A_{\min}),
+\, A_{\min}, A_{\max}
+\Bigg) \tag{3}
+\]
+\[
+\operatorname{clamp}(x,a,b) = \min(\max(x,a), b)
+\]
+
+\subsection*{4. Adaptive Routing via Hysteresis}
+\[
+r_i(t) =
+\begin{cases}
+0, & \hat{\ell}_i(t) < \theta_{\mathrm{fast}} \\[6pt]
+1, & \hat{\ell}_i(t) > \theta_{\mathrm{slow}} \\[6pt]
+r_i(t-1), & \text{otherwise}
+\end{cases} \tag{4}
+\]
+\[
+\theta_{\mathrm{fast}} < \theta_{\mathrm{slow}}
+\]
+
+\subsection*{5. Global Temporal-Flow Coupling Model (Q\Phi C)}
+\[
+\Phi(t) = F\Big( \{\hat{\ell}_i(t)\}_{i=1}^N, \{A_i(t)\}_{i=1}^N, \{r_i(t)\}_{i=1}^N, \kappa \Big) \tag{5}
+\]
+\[
+\Phi(t): \text{global system state}, \quad
+F(\cdot): \text{state-transition function}, \quad
+\kappa: \text{calibration constants}
+\]
+\end{document}

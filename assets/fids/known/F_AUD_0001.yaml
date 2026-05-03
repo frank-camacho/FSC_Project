@@ -1,0 +1,27 @@
+fid_id: F_AUD_0001
+name: F_IMP_SUS
+version: "1.0"
+status: validated_fid
+modality: audio_visual
+origin_type: hybrid
+fid_type: sequential
+components:
+  - R_IMP
+  - R_SUS
+structural_rule:
+  relation: precedes
+  max_gap: 0.9
+compound_signature:
+  description: Activación que se estabiliza.
+  expected_dynamics:
+    - pulso inicial
+    - región sostenida posterior
+decision_rules:
+  min_score: 0.65
+history:
+  first_seen: seed
+  notes:
+    - Fid inicial canónico.
+semantic_roles:
+  - INIT
+  - STAB

@@ -1,0 +1,174 @@
+project:
+  name: FSC Project
+  version: 0.1.0
+  default_output_dir: outputs
+
+audio:
+  sample_rate: 16000
+  channels: 1
+  window_size: 2048
+  hop_length: 512
+  buffer_seconds: 1.0
+  subwindows: 8
+  energy_threshold_relative: 0.2
+  peak_threshold_relative: 0.35
+  peak_distance_subwindows: 1
+  rolloff_percent: 0.85
+  dominant_frequency_min_hz: 40.0
+  effective_duration_threshold_relative: 0.25
+  live_chunk_seconds: 1.0
+
+discretization:
+  energy_low: 0.05
+  energy_high: 0.18
+  duration_short: 0.08
+  duration_long: 0.35
+  attack_abrupt_slope: 0.12
+  freq_stability_hz: 45.0
+  energy_stability_std: 0.08
+  freq_trend_hz_per_step: 12.0
+  spectrum_bandwidth_narrow: 450.0
+  spectrum_bandwidth_wide: 1500.0
+  periodicity_medium: 0.35
+  periodicity_high: 0.65
+  sustained_duration_ratio: 0.6
+  peak_interval_min: 0.03
+  peak_interval_max: 0.40
+  oscillation_periodicity_min: 0.55
+
+scores:
+  structure_weights:
+    energy: 0.25
+    temporal: 0.25
+    frequency: 0.2
+    pattern: 0.15
+    relational: 0.15
+  noise_threshold: 0.25
+  structure_threshold: 0.45
+  class_threshold: 0.6
+  novelty_distance_scale: 4.0
+  peak_gt_rms_ratio: 2.0
+  monotonic_slope_min: 0.01
+  frequency_slope_min: 8.0
+
+model:
+  algorithm: random_forest
+  random_state: 42
+  n_estimators: 250
+  max_depth: 12
+  test_size: 0.2
+
+dictionary:
+  base_dir: dictionary
+  sqlite_path: dictionary/observations/observations.sqlite
+  proto_match_feature_distance: 1.75
+  proto_match_relation_distance: 0.30
+  promotion:
+    min_support_count: 5
+    recurrence_threshold: 0.45
+    structure_threshold: 0.55
+    max_intra_cluster_dispersion: 1.25
+    min_relational_coherence: 0.55
+    separability_threshold: 0.35
+  variant:
+    relation_distance_max: 0.25
+    feature_distance_max: 1.30
+
+fids:
+  detection_window_seconds: 2.5
+  sequential_gap_ms: 900
+  overlap_tolerance_ms: 250
+  score_weights:
+    temporal: 0.35
+    relational: 0.25
+    statistical: 0.2
+    recurrence: 0.2
+  recognition_threshold: 0.65
+
+grammar:
+  weights:
+    sequence: 0.35
+    temporal: 0.25
+    closure: 0.2
+    hierarchy: 0.2
+  ambiguous_margin: 0.1
+
+flux:
+  width: 96
+  height: 96
+  frames: 120
+  dt: 1.0
+  alpha: 0.8
+  beta: 0.1
+  gamma: 0.22
+  eta: 4.0
+  nonlinearity: cubic
+  laplacian: von_neumann
+  boundary: clamp
+  state_clip: 12.0
+  metrics_active_threshold: 0.2
+  render:
+    colormap: viridis
+    normalize_mode: percentile_clip
+    fps: 20
+    save_frames: true
+    save_gif: true
+    save_mp4: false
+    auto_scale: true
+    vmin:
+    vmax:
+    percentile_low: 1.0
+    percentile_high: 99.0
+    contrast_gain: 1.35
+    visual_gamma: 0.9
+
+experimental:
+  field:
+    width: 40
+    height: 40
+    frames: 28
+    dt: 1.0
+    alpha: 0.9
+    beta: 0.12
+    gamma: 0.1
+    eta: 1.25
+    nonlinearity: tanh
+    laplacian: moore
+    boundary: clamp
+    state_clip: 8.0
+    active_threshold: 0.18
+    seed_gain: 1.2
+    seed_decay: 0.94
+  audio:
+    base_frequency: 220.0
+    modulation_frequency: 6.0
+    frequency_mapping:
+      R_IMP: 220.0
+      R_SUS: 330.0
+      R_ASC: 440.0
+      R_OSC: 660.0
+      R_DBL: 880.0
+    amplitude: 0.24
+    duration: 0.35
+    sample_rate: 48000
+    input_device:
+    output_device:
+    simulation_mode: false
+    audible_wave_mode: true
+    loopback_capture_mode: false
+    mic_capture_mode: true
+    loopback_enabled: true
+    mic_capture_enabled: true
+    echo_diagnostics_enabled: true
+    inter_tone_gap: 0.05
+    monitor_microphone: false
+    tone_test_frequencies: [220.0, 440.0, 880.0]
+    audio_test_duration: 0.8
+  translator:
+    translator_confidence_mode: hybrid_margin_softmax
+    confidence_temperature: 0.2
+    similarity_floor: 0.82
+    margin_reference: 0.08
+    low_margin_threshold: 0.02
+    low_stability_threshold: 0.2
+    low_quality_threshold: 0.35

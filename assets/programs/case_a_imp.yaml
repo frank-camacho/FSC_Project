@@ -1,0 +1,11 @@
+metadata:
+  program_id: CASE_A
+  description: Un solo R_IMP en el centro.
+grid: {width: 96, height: 96}
+field: {frames: 80, dt: 1.0, alpha: 0.94, beta: 0.16, gamma: 0.08, eta: 1.0, nonlinearity: tanh, laplacian: von_neumann, boundary: clamp}
+events:
+  - entity_id: R_IMP
+    entity_type: rune
+    start_time: 10
+    params: {x0: 48, y0: 48, amplitude: 1.6, sigma: 4.0, duration: 1}
+render: {colormap: gray, normalize_mode: global, fps: 20, save_frames: true, save_gif: true}

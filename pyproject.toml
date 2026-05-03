@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fsc-project"
+version = "0.1.0"
+description = "Traductor Acustico FSC y microbloque grafico fluxtronico"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Codex" }]
+dependencies = [
+  "imageio>=2.34",
+  "joblib>=1.4",
+  "matplotlib>=3.8",
+  "numpy>=1.26",
+  "PyYAML>=6.0",
+  "scikit-learn>=1.5",
+  "scipy>=1.13",
+  "sounddevice>=0.4.6",
+  "soundfile>=0.12",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.2"]
+
+[project.scripts]
+fsc = "fsc.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

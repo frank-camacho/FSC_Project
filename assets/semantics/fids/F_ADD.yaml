@@ -1,0 +1,22 @@
+entity_id: F_ADD
+name: Fid Aritmetico de Suma
+entity_type: fid
+roles_functional:
+  - OPERAND_LEFT
+  - OPERATOR
+  - OPERAND_RIGHT
+  - EVALUATE
+operative_semantics: Expresion ejecutable compuesta por operando izquierdo, operador suma, operando derecho y evaluacion final.
+visual_signature: Secuencia temporal operand-left -> add -> operand-right -> eval.
+temporal_signature: Fid aritmetico secuencial de cuatro fases.
+relevant_parameters:
+  operand_left: 0
+  operand_right: 0
+  operator: +
+  accumulator_encoding: unary_slot_concatenation
+primary_effects:
+  - compone una suma controlada en el campo
+secondary_effects:
+  - deja una huella final legible por prototipos
+canonical_visualization: arithmetic_addition_sequence
+notes: Fid operativo de la calculadora FSC v0.1.

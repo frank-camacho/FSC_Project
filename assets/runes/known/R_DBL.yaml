@@ -1,0 +1,57 @@
+rune_id: R_DBL
+name: Runa Doble Pulso
+description: Dos impulsos separados por un intervalo distinguible.
+modality: audio
+typical_window: 0.35
+expected_features:
+  peak_count: 2.0
+  peak_interval: 0.18
+canonical_prototype:
+  rms_energy: 0.17
+  peak_amplitude: 0.85
+  crest_factor: 3.60
+  zero_crossing_rate: 0.09
+  dominant_frequency: 1000.0
+  spectral_centroid: 1500.0
+  spectral_bandwidth: 2000.0
+  spectral_rolloff: 2900.0
+  spectral_flatness: 0.48
+  effective_duration: 0.16
+  energy_slope: 0.00
+  frequency_slope: 0.0
+  peak_count: 2.0
+  peak_interval: 0.18
+  energy_stability: 0.16
+  frequency_stability: 85.0
+  periodicity_score: 0.25
+relations_typical:
+  peak_gt_rms: true
+  sustained_energy: false
+  abrupt_attack: true
+  stable_frequency: false
+  rising_frequency: false
+  double_pulse_detected: true
+  oscillation_detected: false
+  monotonic_energy_increase: false
+  monotonic_frequency_increase: false
+  internal_repetition_detected: true
+relational_signature:
+  peak_gt_rms: true
+  sustained_energy: false
+  abrupt_attack: true
+  stable_frequency: false
+  rising_frequency: false
+  double_pulse_detected: true
+  oscillation_detected: false
+  monotonic_energy_increase: false
+  monotonic_frequency_increase: false
+  internal_repetition_detected: true
+tolerances:
+  peak_count: 0.5
+  peak_interval: 0.10
+functional_role:
+  - MARK
+  - INIT2
+examples:
+  - dos_palmadas
+  - dos_golpes

@@ -1,0 +1,15 @@
+rule_id: G3
+name: INIT_to_TRANS
+version: "1.0"
+status: active
+rule_type: sequence
+hard_constraint: false
+weight: 0.8
+lhs:
+  - INIT
+rhs:
+  - TRANS
+constraints:
+  max_gap_ms: 900
+effect: opens_expression
+notes: Queda abierta hasta resolución posterior.

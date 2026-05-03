@@ -1,0 +1,15 @@
+rule_id: G9
+name: INIT_to_TRANS_open
+version: "1.0"
+status: active
+rule_type: closure
+hard_constraint: false
+weight: 0.3
+lhs:
+  - INIT
+rhs:
+  - TRANS
+constraints:
+  terminal_role: TRANS
+effect: leaves_open
+notes: INIT->TRANS sin resolución queda abierto.

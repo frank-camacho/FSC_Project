@@ -1,0 +1,24 @@
+entity_id: R_NUM_4
+name: Runa Numerica 4
+entity_type: rune
+roles_functional:
+  - OPERAND
+  - COUNT
+operative_semantics: Activa cuatro slots unitarios consecutivos dentro del acumulador.
+visual_signature: Cuarteto de lobos en el carril de acumulacion.
+temporal_signature: Pulso breve sostenido.
+relevant_parameters:
+  value: 4
+  slot_offset: 0
+  slot_x0: 18
+  slot_pitch: 10
+  lane_y: 70
+  amplitude: 0.42
+  sigma: 2.1
+  duration: 6
+primary_effects:
+  - activa cuatro unidades del acumulador
+secondary_effects:
+  - incrementa densidad del patron
+canonical_visualization: arithmetic_unit_four
+notes: Extension controlada del dominio para estudiar composiciones simultaneas.

@@ -1,0 +1,15 @@
+rule_id: G8
+name: Closure_in_STAB
+version: "1.0"
+status: active
+rule_type: closure
+hard_constraint: false
+weight: 1.0
+lhs:
+  - INIT
+rhs:
+  - STAB
+constraints:
+  terminal_role: STAB
+effect: closes_expression
+notes: Cierre básico correcto.

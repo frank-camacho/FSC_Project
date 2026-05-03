@@ -1,0 +1,23 @@
+entity_id: R_SUS
+name: Runa Sostenida
+entity_type: rune
+roles_functional:
+  - STAB
+  - HOLD
+operative_semantics: Estabilización local con mantenimiento de energía visual.
+visual_signature: Disco estable y persistente.
+temporal_signature: Activación sostenida de duración media-larga.
+relevant_parameters:
+  x0: 48
+  y0: 48
+  amplitude: 1.5
+  sigma: 5.5
+  duration: 48
+primary_effects:
+  - persistencia sostenida
+  - retención local de intensidad
+secondary_effects:
+  - foco estable
+  - disipación lenta
+canonical_visualization: disco_estable
+notes: Actúa como cierre visual básico.

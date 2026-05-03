@@ -1,0 +1,25 @@
+; file: programs/phi_early_exit.phi
+INIT:
+  WAV.SET 1, 2400, 100, 0.6
+  MOV r5, 1.6           ; tau energía
+LOOP:
+  WAV.ENERGY r3, 1
+  JGT r3, r5, QUICK
+  ; camino “full”: escribe y espera
+  MOV r0, TS
+  BLE.TX "NUS.RX", r0
+  BLE.RTT r1
+  PUSH "rtt_buf", r1
+  JMP NEXT
+QUICK:
+  ; early-exit: no TX, usar predicción local (menos latencia)
+  LOAD r2, "rtt_pred"
+  EWMA r2, r2, 0.05     ; conserva
+  PUSH "rtt_buf", r2
+NEXT:
+  ; refresca predictor
+  LOAD r4, "rtt_pred"
+  EWMA r4, r1, 0.2
+  STORE "rtt_pred", r4
+  TICK
+  JMP LOOP

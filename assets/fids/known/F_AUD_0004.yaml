@@ -1,0 +1,25 @@
+fid_id: F_AUD_0004
+name: F_DBL_DBL
+version: "1.0"
+status: validated_fid
+modality: audio_visual
+origin_type: hybrid
+fid_type: sequential
+components:
+  - R_DBL
+  - R_DBL
+structural_rule:
+  relation: precedes
+  max_gap: 0.9
+compound_signature:
+  description: Marcado repetitivo reforzado.
+  expected_dynamics:
+    - patrón cuádruple en dos pares
+decision_rules:
+  min_score: 0.65
+history:
+  first_seen: seed
+  notes:
+    - Fid inicial canónico.
+semantic_roles:
+  - MARK

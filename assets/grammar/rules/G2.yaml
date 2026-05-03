@@ -1,0 +1,15 @@
+rule_id: G2
+name: TRANS_to_MOD
+version: "1.0"
+status: active
+rule_type: transformation
+hard_constraint: false
+weight: 1.0
+lhs:
+  - TRANS
+rhs:
+  - MOD
+constraints:
+  max_gap_ms: 900
+effect: valid_transition
+notes: Construcción seguida de modulación.

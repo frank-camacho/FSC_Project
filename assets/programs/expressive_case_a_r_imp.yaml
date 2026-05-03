@@ -1,0 +1,38 @@
+metadata:
+  program_id: EXPRESSIVE_A_R_IMP
+  description: Caso A, R_IMP aislada con inyección fuerte y sigma pequeño.
+grid:
+  width: 96
+  height: 96
+field:
+  frames: 90
+  dt: 1.0
+  alpha: 0.78
+  beta: 0.09
+  gamma: 0.24
+  eta: 4.4
+  nonlinearity: cubic
+  laplacian: von_neumann
+  boundary: clamp
+  state_clip: 12.0
+events:
+  - entity_id: R_IMP
+    entity_type: rune
+    start_time: 8
+    params:
+      x0: 48
+      y0: 48
+      amplitude: 3.0
+      sigma: 2.8
+      duration: 1
+render:
+  colormap: inferno
+  normalize_mode: percentile_clip
+  fps: 20
+  save_frames: true
+  save_gif: true
+  auto_scale: true
+  percentile_low: 1.0
+  percentile_high: 99.0
+  contrast_gain: 1.5
+  visual_gamma: 0.9

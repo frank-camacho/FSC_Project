@@ -1,0 +1,24 @@
+entity_id: R_DBL
+name: Runa Doble Pulso
+entity_type: rune
+roles_functional:
+  - MARK
+  - INIT2
+operative_semantics: Marcación doble que introduce énfasis y separación temporal.
+visual_signature: Dos destellos o dos ondas sucesivas.
+temporal_signature: Bimodal con gap definido.
+relevant_parameters:
+  x0: 48
+  y0: 48
+  amplitude: 2.2
+  sigma: 3.2
+  duration: 2
+  gap: 5
+primary_effects:
+  - doble activación separada
+  - marcado temporal
+secondary_effects:
+  - borde residual
+  - eco doble
+canonical_visualization: doble_pulso
+notes: Útil como delimitador.

@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FSC Integrated Console</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">FSC Project</p>
+          <h1>Integrated Console</h1>
+        </div>
+        <div class="status-strip">
+          <div class="status-row">
+            <span>Server</span>
+            <strong id="server-status">online</strong>
+          </div>
+          <div class="status-row">
+            <span>Calculator</span>
+            <strong id="calc-status">idle</strong>
+          </div>
+          <div class="status-row">
+            <span>Microphone</span>
+            <strong id="mic-status">idle</strong>
+          </div>
+          <div class="status-row">
+            <span>PhantASM</span>
+            <strong id="phantasm-status">idle</strong>
+          </div>
+        </div>
+      </header>
+
+      <nav class="tabs" aria-label="Console sections">
+        <button class="tab-button active" data-tab="fsc">FSC</button>
+        <button class="tab-button" data-tab="kaios">KaiOS</button>
+        <button class="tab-button" data-tab="phantasm">PhantASM</button>
+        <button class="tab-button" data-tab="diagnostics">Diagnostics</button>
+      </nav>
+
+      <section class="tab-panel active" id="tab-fsc">
+      <section class="control-grid">
+        <article class="panel control-panel">
+          <h2>Input</h2>
+          <label class="field">
+            <span>Expression</span>
+            <input id="expression-input" type="text" value="3*2" placeholder="2+3 or 6/3" />
+          </label>
+          <div class="button-row">
+            <button id="run-btn">Run FSC Calculation</button>
+            <button id="reset-btn" class="ghost">Reset</button>
+          </div>
+          <p class="hint">Domain v1: operands 0..6, exact division only, product/result bounded by the current FSC field.</p>
+        </article>
+
+        <article class="panel mic-panel">
+          <div class="panel-header">
+            <h2>Microphone Monitor</h2>
+            <div class="button-row compact">
+              <button id="mic-start-btn">Start Mic</button>
+              <button id="mic-stop-btn" class="ghost">Stop</button>
+            </div>
+          </div>
+          <canvas id="waveform-canvas" width="640" height="160"></canvas>
+          <div class="metrics-row">
+            <div><span>RMS</span><strong id="mic-rms">0.000</strong></div>
+            <div><span>Peak</span><strong id="mic-peak">0.000</strong></div>
+            <div><span>Dominant Hz</span><strong id="mic-frequency">0.0</strong></div>
+          </div>
+          <p id="mic-error" class="error-text"></p>
+        </article>
+      </section>
+
+      <section class="comparison-grid">
+        <article class="panel">
+          <h2>Classical Reference</h2>
+          <div class="key-grid">
+            <div><span>Expression</span><strong id="classical-expression">-</strong></div>
+            <div><span>Expected</span><strong id="classical-expected">-</strong></div>
+            <div><span>Mode</span><strong id="execution-mode">-</strong></div>
+          </div>
+          <pre id="parsed-expression" class="code-box">{}</pre>
+        </article>
+
+        <article class="panel comparison-panel">
+          <h2>Final Comparison</h2>
+          <div class="comparison-strip">
+            <div>
+              <span>FSC Result</span>
+              <strong id="fsc-result">-</strong>
+            </div>
+            <div>
+              <span>Match</span>
+              <strong id="fsc-match">-</strong>
+            </div>
+            <div>
+              <span>Confidence</span>
+              <strong id="fsc-confidence">-</strong>
+            </div>
+            <div>
+              <span>Steps</span>
+              <strong id="fsc-step-count">-</strong>
+            </div>
+          </div>
+          <p id="calc-error" class="error-text"></p>
+        </article>
+      </section>
+
+      <section class="field-grid">
+        <article class="panel">
+          <div class="panel-header">
+            <h2>FSC Field Evolution</h2>
+            <strong id="frame-progress">frame - / -</strong>
+          </div>
+          <canvas id="heatmap-canvas" width="640" height="320"></canvas>
+          <div class="metrics-row">
+            <div><span>Current Step</span><strong id="current-step-label">-</strong></div>
+            <div><span>Primitive Expr</span><strong id="current-step-expression">-</strong></div>
+            <div><span>Peak</span><strong id="field-peak">0.0</strong></div>
+          </div>
+          <pre id="current-step-runes" class="code-box">[]</pre>
+        </article>
+
+        <article class="panel">
+          <h2>Execution Log</h2>
+          <ul id="event-log" class="event-log"></ul>
+        </article>
+      </section>
+
+      <section class="panel">
+        <h2>Primitive FSC Steps</h2>
+        <div id="steps-container" class="steps-container"></div>
+      </section>
+      </section>
+
+      <section class="tab-panel" id="tab-kaios">
+        <section class="assistant-layout">
+          <article class="panel chat-panel">
+            <div class="panel-header">
+              <h2>KaiOS Local Assistant</h2>
+              <strong id="assistant-intent">ready</strong>
+            </div>
+            <div id="chat-log" class="chat-log"></div>
+            <div class="chat-input-row">
+              <input id="assistant-input" type="text" value="estado" placeholder="calcula 2+3, diagnostico de audio, ejecuta phantasm" />
+              <button id="assistant-send-btn">Send</button>
+            </div>
+            <p id="assistant-error" class="error-text"></p>
+          </article>
+          <article class="panel">
+            <h2>Command Surface</h2>
+            <div class="command-grid">
+              <button class="quick-command" data-command="calcula 2+3">Calculate 2+3</button>
+              <button class="quick-command" data-command="diagnostico del traductor">Translator Diagnostics</button>
+              <button class="quick-command" data-command="diagnostico de audio">Audio Diagnostics</button>
+              <button class="quick-command" data-command="ejecuta phantasm">Run Phi Bridge</button>
+            </div>
+            <pre id="assistant-meta" class="code-box">{}</pre>
+          </article>
+        </section>
+      </section>
+
+      <section class="tab-panel" id="tab-phantasm">
+        <section class="phantasm-layout">
+          <article class="panel">
+            <div class="panel-header">
+              <h2>PhantASM Runner</h2>
+              <div class="button-row compact">
+                <button id="phantasm-run-phi-btn">Run .phi</button>
+                <button id="phantasm-run-pasm-btn" class="ghost">Compile PASM</button>
+              </div>
+            </div>
+            <label class="field">
+              <span>Step budget</span>
+              <input id="phantasm-steps" type="number" value="80" min="1" max="5000" />
+            </label>
+            <textarea id="phantasm-program" spellcheck="false">MOV r0, 1
+MOV r1, 2
+ADD r2, r0, r1
+ASSERT_EQ r2, 3
+PRINT "OK: phi bridge"
+HALT</textarea>
+            <p id="phantasm-error" class="error-text"></p>
+          </article>
+          <article class="panel">
+            <h2>Phi Observables</h2>
+            <div class="comparison-strip">
+              <div><span>Steps</span><strong id="phi-steps">0</strong></div>
+              <div><span>LAT</span><strong id="phi-lat">0.0</strong></div>
+              <div><span>TS</span><strong id="phi-ts">0.0</strong></div>
+            </div>
+            <pre id="phantasm-stdout" class="code-box"></pre>
+            <pre id="phantasm-registers" class="code-box">{}</pre>
+          </article>
+        </section>
+      </section>
+
+      <section class="tab-panel" id="tab-diagnostics">
+        <section class="comparison-grid">
+          <article class="panel">
+            <div class="panel-header">
+              <h2>Audio Diagnostics</h2>
+              <div class="button-row compact">
+                <button id="audio-diag-btn" class="ghost">Refresh Audio Path</button>
+                <button id="tone-test-btn">Tone Test 440 Hz</button>
+              </div>
+            </div>
+            <div class="key-grid">
+              <div><span>Status</span><strong id="audio-diag-status">-</strong></div>
+              <div><span>Output Device</span><strong id="audio-output-device">-</strong></div>
+              <div><span>Input Device</span><strong id="audio-input-device">-</strong></div>
+            </div>
+            <div class="metrics-row">
+              <div><span>Loopback</span><strong id="audio-loopback-status">-</strong></div>
+              <div><span>Requested Hz</span><strong id="audio-requested-sr">-</strong></div>
+              <div><span>Effective Hz</span><strong id="audio-effective-sr">-</strong></div>
+            </div>
+            <pre id="audio-warnings" class="code-box">[]</pre>
+          </article>
+
+          <article class="panel">
+            <div class="panel-header">
+              <h2>Translator Diagnostics</h2>
+              <div class="button-row compact">
+                <button id="translator-diag-btn">Run Translator Diagnostics</button>
+              </div>
+            </div>
+            <div class="comparison-strip">
+              <div>
+                <span>Status</span>
+                <strong id="translator-diag-status">-</strong>
+              </div>
+              <div>
+                <span>Clear Case</span>
+                <strong id="translator-clear-confidence">-</strong>
+              </div>
+              <div>
+                <span>Ambiguous Case</span>
+                <strong id="translator-ambiguous-confidence">-</strong>
+              </div>
+            </div>
+            <pre id="translator-details" class="code-box">{}</pre>
+            <p id="translator-error" class="error-text"></p>
+          </article>
+        </section>
+      </section>
+    </main>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>

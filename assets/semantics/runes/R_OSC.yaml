@@ -1,0 +1,25 @@
+entity_id: R_OSC
+name: Runa Oscilante
+entity_type: rune
+roles_functional:
+  - MOD
+  - DYN
+operative_semantics: Modulación periódica de una región activa del campo.
+visual_signature: Pulsación o vibración radial.
+temporal_signature: Oscilación periódica repetitiva.
+relevant_parameters:
+  x0: 48
+  y0: 48
+  amplitude: 1.4
+  sigma: 4.6
+  duration: 56
+  omega: 0.62
+  phase: 1.57079632679
+primary_effects:
+  - oscilación periódica
+  - modulación interna
+secondary_effects:
+  - vibración
+  - borde ondulatorio
+canonical_visualization: vibracion_radial
+notes: Introduce dinamismo controlado.

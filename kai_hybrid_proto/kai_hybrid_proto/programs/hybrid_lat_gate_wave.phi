@@ -1,0 +1,60 @@
+; Híbrido: selecciona ruta y modula amplitud WAV según latencia BLE
+; fASM integrated demo – Kai Hybrid Proto
+
+; Thresholds y parámetros EWMA
+MOV r1, 80           ; TH_FAST
+MOV r2, 120          ; TH_SLOW
+MOV r3, 0.2          ; ALPHA
+MOV r7, 0            ; ROUTE (fast/lento latch)
+MOV r10, 0           ; WAV band
+MOV r11, 440         ; freq
+MOV r12, 30          ; bw
+MOV r13, 40          ; LAT_lo
+MOV r14, 160         ; LAT_hi
+MOV r15, 0.10        ; AMP_lo
+MOV r6,  1.00        ; AMP_hi
+
+LOOP:
+  BLE.RTT r0
+  EWMA r4, r0, r3      ; latencia suavizada
+
+  ; decidir ruta con histéresis
+  JEQ r7, 0, FAST_CAND
+  JLT r4, r1, SET_FAST
+  JMP END_ROUTE
+
+FAST_CAND:
+  JGT r4, r2, SET_SLOW
+  JMP END_ROUTE
+
+SET_FAST:
+  MOV r7, 0
+  STORE "route", r7
+  PRINT "ROUTE=FAST LAT_EW=", r4
+  JMP END_ROUTE
+
+SET_SLOW:
+  MOV r7, 1
+  STORE "route", r7
+  PRINT "ROUTE=SLOW LAT_EW=", r4
+
+END_ROUTE:
+  CLAMP r7, r7, 0, 1
+
+  ; mapear latencia a amplitud
+  MAP r1, r4, r13, r14, r15, r6
+  CLAMP r1, r1, r15, r6
+
+  ; aplicar amplitud si route==0 (fast)
+  CHG r8, r7            ; detecta cambio de ruta
+  LATCH r9, r8, 0       ; memoria de estado
+  JEQ r7, 0, SET_WAV
+  JMP SKIP_WAV
+
+SET_WAV:
+  WAV.SET r10, r11, r12, r1
+  PRINT "AMP=", r1, " LAT_EW=", r4, " ROUTE=", r7
+
+SKIP_WAV:
+  WAIT 20
+  JMP LOOP

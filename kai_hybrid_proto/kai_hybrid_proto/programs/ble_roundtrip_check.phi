@@ -1,0 +1,20 @@
+; Mide RTT BLE, verifica umbral, y loguea con EWMA
+
+MOV r0, 0           ; secuencia/contador
+MOV r1, 150         ; umbral_ms = 150 ms
+MOV r2, 0           ; lat_ew = 0
+
+loop:
+    BLE.RTT r3              ; r3 := LAT ms (y OBS.LAT := r3)
+    EWMA r2, r3, 0.2        ; r2 := EWMA(lat)
+    PRINT "LAT(ms)=", r3, "  LAT_EW=", r2
+
+    ; Chequeo de umbral
+    ASSERT_LE r3, r1
+
+    ; Registro estructurado
+    LOG step=r0, LAT=r3, LAT_EW=r2, "ble_rtt_check"
+
+    ADD r0, r0, 1
+    WAIT 50                 ; 50 ms
+    JMP loop

@@ -1,0 +1,18 @@
+START:
+  IO.READ r0, "TEMP"
+  MOV r1, 21.0
+  JGT r0, r1, HOT
+
+COOL:
+  IO.WRITE "LED", 0
+  STORE "state", 0
+  LOG TS, TEMP=r0, "state"
+  WAIT 200
+  JMP START
+
+HOT:
+  IO.WRITE "LED", 1
+  STORE "state", 1
+  LOG TS, TEMP=r0, "state"
+  WAIT 200
+  JMP START

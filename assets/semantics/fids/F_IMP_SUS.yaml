@@ -1,0 +1,24 @@
+entity_id: F_IMP_SUS
+name: Fid Impulso-Sostenida
+entity_type: fid
+roles_functional:
+  - INIT
+  - STAB
+operative_semantics: Activación que se estabiliza en una región persistente.
+visual_signature: Flash seguido de disco estable.
+temporal_signature: Disparo breve con cola sostenida.
+relevant_parameters:
+  x0: 48
+  y0: 48
+  amplitude: 2.4
+  sigma: 4.2
+  duration: 1
+  transition_offset: 8
+  secondary_duration: 42
+primary_effects:
+  - activación seguida de estabilización
+secondary_effects:
+  - halo inicial
+  - retención local
+canonical_visualization: pulso_estabilizado
+notes: Fid base del primer cómputo oficial.

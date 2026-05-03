@@ -1,0 +1,62 @@
+rune_id: R_IMP
+name: Runa Impulso
+description: Evento impulsivo breve, abrupto y de alta saliencia.
+modality: audio
+typical_window: 0.12
+expected_features:
+  effective_duration: 0.08
+  peak_amplitude: 0.9
+  crest_factor: 4.0
+  peak_count: 1.0
+canonical_prototype:
+  rms_energy: 0.20
+  peak_amplitude: 0.90
+  crest_factor: 4.00
+  zero_crossing_rate: 0.08
+  dominant_frequency: 1200.0
+  spectral_centroid: 1800.0
+  spectral_bandwidth: 2200.0
+  spectral_rolloff: 3200.0
+  spectral_flatness: 0.55
+  effective_duration: 0.08
+  energy_slope: -0.03
+  frequency_slope: 0.0
+  peak_count: 1.0
+  peak_interval: 0.0
+  energy_stability: 0.18
+  frequency_stability: 110.0
+  periodicity_score: 0.10
+relations_typical:
+  peak_gt_rms: true
+  sustained_energy: false
+  abrupt_attack: true
+  stable_frequency: false
+  rising_frequency: false
+  double_pulse_detected: false
+  oscillation_detected: false
+  monotonic_energy_increase: false
+  monotonic_frequency_increase: false
+  internal_repetition_detected: false
+relational_signature:
+  peak_gt_rms: true
+  sustained_energy: false
+  abrupt_attack: true
+  stable_frequency: false
+  rising_frequency: false
+  double_pulse_detected: false
+  oscillation_detected: false
+  monotonic_energy_increase: false
+  monotonic_frequency_increase: false
+  internal_repetition_detected: false
+tolerances:
+  effective_duration: 0.08
+  peak_amplitude: 0.25
+  crest_factor: 1.5
+  peak_count: 0.5
+functional_role:
+  - INIT
+  - SIGNAL
+examples:
+  - aplauso
+  - golpe_corto
+  - chasquido

@@ -1,0 +1,15 @@
+rule_id: G1
+name: INIT_to_STAB
+version: "1.0"
+status: active
+rule_type: sequence
+hard_constraint: false
+weight: 1.0
+lhs:
+  - INIT
+rhs:
+  - STAB
+constraints:
+  max_gap_ms: 900
+effect: valid_sequence
+notes: Expresión básica bien formada.

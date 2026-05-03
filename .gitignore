@@ -1,0 +1,44 @@
+# Python caches
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+.env
+*.env
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# Generated experiment/output data
+outputs/
+**/outputs/
+*.npy
+*.wav
+*.gif
+
+# Local models and raw captures
+data/raw/
+data/models/
+
+# Node/vendor dependencies from imported prototypes
+node_modules/
+**/node_modules/
+
+# Local archives and duplicate imports
+*.zip
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.git.local/

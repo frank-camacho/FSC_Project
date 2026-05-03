@@ -1,0 +1,15 @@
+rule_id: G5
+name: STAB_plus_MOD
+version: "1.0"
+status: active
+rule_type: simultaneity
+hard_constraint: false
+weight: 0.9
+lhs:
+  - STAB
+rhs:
+  - MOD
+constraints:
+  overlap_required: true
+effect: valid_overlap
+notes: Estabilización modulada permitida.

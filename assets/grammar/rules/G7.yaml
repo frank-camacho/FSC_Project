@@ -1,0 +1,15 @@
+rule_id: G7
+name: INIT_plus_INIT_restricted
+version: "1.0"
+status: active
+rule_type: grouping
+hard_constraint: false
+weight: 0.2
+lhs:
+  - INIT
+rhs:
+  - INIT
+constraints:
+  penalty: 0.4
+effect: restricted_combination
+notes: INIT con INIT se permite solo débilmente.

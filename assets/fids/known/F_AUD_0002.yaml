@@ -1,0 +1,27 @@
+fid_id: F_AUD_0002
+name: F_ASC_OSC
+version: "1.0"
+status: validated_fid
+modality: audio_visual
+origin_type: hybrid
+fid_type: transitional
+components:
+  - R_ASC
+  - R_OSC
+structural_rule:
+  relation: transforms_into
+  max_gap: 0.9
+compound_signature:
+  description: Crecimiento que entra en modulación.
+  expected_dynamics:
+    - construcción progresiva
+    - vibración posterior
+decision_rules:
+  min_score: 0.65
+history:
+  first_seen: seed
+  notes:
+    - Fid inicial canónico.
+semantic_roles:
+  - TRANS
+  - MOD

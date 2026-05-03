@@ -1,0 +1,24 @@
+entity_id: R_NUM_3
+name: Runa Numerica 3
+entity_type: rune
+roles_functional:
+  - OPERAND
+  - COUNT
+operative_semantics: Activa tres slots unitarios consecutivos dentro del acumulador.
+visual_signature: Triplete de lobos en el carril de acumulacion.
+temporal_signature: Pulso breve sostenido.
+relevant_parameters:
+  value: 3
+  slot_offset: 0
+  slot_x0: 18
+  slot_pitch: 10
+  lane_y: 70
+  amplitude: 0.42
+  sigma: 2.1
+  duration: 6
+primary_effects:
+  - activa tres unidades del acumulador
+secondary_effects:
+  - incrementa persistencia de patron
+canonical_visualization: arithmetic_unit_three
+notes: Numero tres en codificacion unaria espacial.

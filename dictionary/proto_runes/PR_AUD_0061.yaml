@@ -1,0 +1,56 @@
+proto_rune_id: PR_AUD_0061
+creation_timestamp: '2026-03-17T22:01:50.038674+00:00'
+status: proto_rune_candidate
+modality: audio
+origin_observation_ids:
+- OBS_live_chunk_0006_0026
+support_count: 1
+recurring_sessions:
+- live_chunk_0006
+prototype_features:
+  rms_energy: 0.0022302381694316864
+  peak_amplitude: 0.005096435546875
+  crest_factor: 2.2851428001277894
+  zero_crossing_rate: 0.02149487054225696
+  dominant_frequency: 93.75
+  spectral_centroid: 623.2214930168467
+  spectral_bandwidth: 1324.7656370980221
+  spectral_rolloff: 625.0
+  spectral_flatness: 0.16788621246814728
+  effective_duration: 0.05725
+  energy_slope: 0.0005082199244324805
+  frequency_slope: -9.672619047619053
+  peak_count: 1.0
+  peak_interval: 0.0
+  energy_stability: 0.0012126279762014747
+  frequency_stability: 30.25768280029297
+  periodicity_score: 0.9934560656547546
+prototype_relations:
+  peak_gt_rms: true
+  sustained_energy: false
+  abrupt_attack: false
+  stable_frequency: true
+  rising_frequency: false
+  double_pulse_detected: false
+  oscillation_detected: true
+  monotonic_energy_increase: false
+  monotonic_frequency_increase: false
+  internal_repetition_detected: true
+relation_support:
+  peak_gt_rms: 1
+  sustained_energy: 0
+  abrupt_attack: 0
+  stable_frequency: 1
+  rising_frequency: 0
+  double_pulse_detected: 0
+  oscillation_detected: 1
+  monotonic_energy_increase: 0
+  monotonic_frequency_increase: 0
+  internal_repetition_detected: 1
+mean_structure_score: 0.5172656545063097
+mean_novelty_score: 0.9822706214060146
+stability_estimate: 0.0
+recurrence_estimate: 0.0
+promotion_candidate: false
+notes:
+- Created from unmatched structured observation.

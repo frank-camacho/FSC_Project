@@ -1,0 +1,23 @@
+; programs/latency_gate_60ms.phi
+START:
+  BLE.RTT r0
+  MOV r1, 60
+  JLT r0, r1, FAST
+
+SLOW:
+  WAV.SET 0, 1800, 200, 0.9
+  STORE "route", 0
+  PRINT "SLOW LAT=", LAT
+  JMP CONT
+
+FAST:
+  WAV.SET 0, 1800, 200, 0.4
+  STORE "route", 1
+  PRINT "FAST LAT=", LAT
+
+CONT:
+  LOAD r2, "lat_ewma"
+  EWMA r2, r0, 0.2
+  STORE "lat_ewma", r2
+  WAIT 100
+  JMP START

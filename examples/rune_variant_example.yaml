@@ -1,0 +1,27 @@
+variant_id: RV_R_OSC_0001
+parent_rune_id: R_OSC
+description: Variante derivada de una proto-runa periódica con menor crest factor y mayor pureza tonal.
+feature_differences:
+  rms_energy: 0.1129
+  peak_amplitude: -0.18
+  crest_factor: -0.7863
+  zero_crossing_rate: -0.0053
+  dominant_frequency: -22.5
+  spectral_centroid: 248.81
+  spectral_bandwidth: 832.34
+  spectral_rolloff: 334.38
+  spectral_flatness: 0.0224
+  effective_duration: -0.2531
+  energy_slope: 0.0003
+  frequency_slope: 0.0
+  peak_count: -2.0
+  peak_interval: -0.11
+  energy_stability: -0.0794
+  frequency_stability: -35.0
+  periodicity_score: 0.2305
+relational_differences:
+  peak_gt_rms:
+    parent: true
+    candidate: false
+support_count: 1
+status: active_variant

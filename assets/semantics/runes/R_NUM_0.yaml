@@ -1,0 +1,25 @@
+entity_id: R_NUM_0
+name: Runa Numerica 0
+entity_type: rune
+roles_functional:
+  - OPERAND
+  - ZERO
+operative_semantics: Operando nulo dentro del carril de acumulacion aritmetica.
+visual_signature: Ancla tenue sin slots activos.
+temporal_signature: Marca breve y casi neutra.
+relevant_parameters:
+  value: 0
+  slot_offset: 0
+  slot_x0: 18
+  slot_pitch: 10
+  lane_y: 70
+  amplitude: 0.42
+  sigma: 2.1
+  duration: 6
+  neutral_amplitude: 0.025
+primary_effects:
+  - preserva neutralidad del acumulador
+secondary_effects:
+  - ancla contextual debil
+canonical_visualization: arithmetic_zero_anchor
+notes: Numero cero en codificacion unaria por slots.

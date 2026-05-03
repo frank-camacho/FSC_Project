@@ -1,0 +1,2638 @@
+Quiero que construyas un prototipo serio y modular en Python de un “Traductor Acústico FSC” (Flux State Computing), enfocado en detectar, representar, clasificar y traducir runas acústicas a un formato legible por computación clásica.
+
+IMPORTANTE:
+No quiero un simple clasificador de audio genérico. Quiero una arquitectura alineada con el paradigma FSC:
+captura de fenómeno físico -> extracción de rasgos -> representación relacional -> traducción a runa -> posible composición futura en Fids.
+
+El sistema debe ser lo más interpretable posible en esta primera versión.
+No quiero usar LLMs ni modelos gigantes.
+Prefiero una solución clara, modular, extensible y bien documentada.
+
+==================================================
+1. OBJETIVO CONCEPTUAL
+==================================================
+
+El sistema debe escuchar audio desde micrófono o archivos de audio, dividir la señal en ventanas temporales, extraer rasgos acústicos, convertir esos rasgos en una representación relacional estructurada y clasificar cada observación como una de las siguientes:
+
+- una runa conocida,
+- una proto-runa candidata,
+- o ruido / no-runa.
+
+La IA o clasificador debe actuar como un “traductor inicial” entre el fenómeno físico observado y una entidad computacional clásica.
+
+El sistema NO debe asumir que una runa es una palabra ni lenguaje natural.
+Una runa acústica se define aquí como:
+
+“una configuración relacional temporal de rasgos acústicos medibles, suficientemente estable dentro de una ventana de observación como para distinguirse del ruido y ser traducida a una identidad computacional.”
+
+==================================================
+2. DEFINICIONES DEL SISTEMA
+==================================================
+
+2.1 Señal cruda:
+Audio capturado desde micrófono o cargado desde archivo.
+
+2.2 Rasgos:
+Variables medibles derivadas de la señal, por ejemplo:
+- energía RMS
+- amplitud pico
+- frecuencia dominante
+- centroid spectral
+- ancho de banda
+- zero-crossing rate
+- rolloff spectral
+- flatness spectral
+- duración efectiva
+- estabilidad temporal entre subventanas
+- pendiente temporal de energía
+- pendiente temporal de frecuencia dominante
+- periodicidad aproximada
+- armonicidad aproximada si es viable
+
+2.3 Representación relacional:
+No quiero que el sistema compare solo valores numéricos crudos.
+Debe construir una estructura derivada más interpretable, por ejemplo:
+- energía: baja / media / alta
+- duración: corta / media / larga
+- ataque: abrupto / gradual
+- persistencia: baja / media / alta
+- frecuencia dominante: estable / variable / ascendente / descendente
+- patrón temporal: único / doble / múltiple / sostenido / oscilante
+- espectro: estrecho / ancho
+- periodicidad: ausente / débil / fuerte
+
+Además del etiquetado discreto, conserva también el vector numérico continuo original.
+
+2.4 Proto-runa:
+Patrón observado con estructura no trivial, pero todavía no validado como runa conocida.
+Debe poder guardarse para análisis posterior.
+
+2.5 Runa conocida:
+Patrón que coincide suficientemente con una clase previamente definida y entrenada.
+
+2.6 Ruido:
+Observación que no cumple criterios mínimos de estructura ni estabilidad.
+
+==================================================
+3. PRIMERAS 5 RUNAS ACÚSTICAS
+==================================================
+
+Implementa estas 5 runas iniciales como clases del sistema:
+
+3.1 R_IMP (Impulso)
+Ejemplos:
+- aplauso
+- golpe corto
+- chasquido
+Rasgos esperados:
+- duración corta
+- energía pico alta
+- ataque abrupto
+- persistencia baja
+- espectro relativamente ancho
+Relaciones típicas:
+- ataque > sustain
+- duración baja
+- energía pico alta
+- estabilidad baja
+- patrón temporal único
+
+3.2 R_SUS (Sostenida)
+Ejemplos:
+- “aaaa”
+- tono sostenido
+Rasgos esperados:
+- duración media o larga
+- frecuencia dominante relativamente estable
+- energía sostenida
+- persistencia alta
+- espectro relativamente más concentrado
+Relaciones típicas:
+- duración alta
+- persistencia alta
+- frecuencia estable
+- energía media/alta sostenida
+
+3.3 R_DBL (Doble pulso)
+Ejemplos:
+- dos palmadas
+- dos golpes
+Rasgos esperados:
+- dos picos principales
+- intervalo temporal distinguible
+- energía en dos eventos
+Relaciones típicas:
+- conteo de picos = 2
+- separación temporal dentro de rango
+- patrón temporal doble
+
+3.4 R_ASC (Ascendente)
+Ejemplos:
+- vocal o tono con aumento progresivo
+Rasgos esperados:
+- frecuencia dominante creciente o energía creciente
+- tendencia monotónica parcial
+Relaciones típicas:
+- valor final > valor inicial
+- pendiente positiva
+- duración media
+
+3.5 R_OSC (Oscilante)
+Ejemplos:
+- voz trémula
+- vibrato simple
+- modulación perceptible
+Rasgos esperados:
+- modulación periódica en amplitud o frecuencia
+- oscilación repetitiva
+Relaciones típicas:
+- periodicidad detectable
+- estabilidad local con variación repetida
+- persistencia media/alta
+
+==================================================
+4. ARQUITECTURA DEL PROYECTO
+==================================================
+
+Quiero una estructura modular. Propón un árbol de archivos claro, por ejemplo con módulos separados para:
+
+- captura de audio
+- segmentación por ventanas
+- extracción de rasgos
+- construcción de representación relacional
+- etiquetado y gestión de runas
+- entrenamiento
+- inferencia en tiempo real
+- almacenamiento de observaciones
+- configuración
+- utilidades
+- interfaz simple CLI o pequeña UI local
+
+Antes de escribir el código, muestra:
+1. árbol de archivos propuesto
+2. explicación breve de cada módulo
+3. flujo de datos extremo a extremo
+
+==================================================
+5. REQUISITOS FUNCIONALES
+==================================================
+
+5.1 Entrada
+Debe soportar:
+- audio en tiempo real desde micrófono
+- archivos WAV para pruebas offline
+
+5.2 Segmentación
+Debe dividir el audio en ventanas configurables:
+- tamaño de ventana
+- hop length
+- buffer temporal
+- posibilidad de subventanas internas
+
+5.3 Extracción de rasgos
+Extrae rasgos por ventana y, cuando haga falta, por subventanas.
+Debe existir una capa clara que separe:
+- rasgos continuos
+- rasgos discretizados
+- relaciones derivadas
+
+5.4 Tabla / representación relacional
+Implementa una estructura de datos explícita para la representación relacional.
+No quiero solo arrays sueltos.
+Puede ser:
+- dataclass
+- diccionario tipado
+- pydantic model
+- o estructura equivalente
+
+Debe incluir:
+- rasgos continuos
+- rasgos discretizados
+- relaciones derivadas
+- metadatos de ventana
+- timestamp
+- fuente de audio
+- etiqueta si existe
+
+5.5 Clasificación
+Primero implementa un enfoque interpretable y pequeño.
+Preferencias:
+- Random Forest
+- SVM
+- Gradient Boosting
+- MLP pequeño
+No usar modelos gigantes.
+
+La clasificación debe devolver:
+- clase predicha
+- score o confianza
+- distancia o similaridad si es viable
+- decisión final: runa conocida / proto-runa / ruido
+
+5.6 Detección de proto-runas
+Si una observación:
+- no encaja bien en ninguna clase conocida,
+- pero supera cierto umbral de estructura,
+entonces guárdala como proto-runa candidata.
+
+Debe asignarse un ID como:
+PR_YYYYMMDD_HHMMSS_xxx
+
+Debe guardarse:
+- audio breve asociado si es posible
+- rasgos
+- tabla relacional
+- score de novedad
+- timestamp
+
+5.7 Detección de ruido
+Define criterios mínimos para rechazar observaciones como ruido:
+- energía demasiado baja
+- estructura temporal insuficiente
+- ausencia de patrón mínimo
+Haz estos umbrales configurables.
+
+5.8 Salida clásica
+La salida del traductor debe poder convertirse a:
+- ID simbólico de runa
+- vector numérico
+- estructura JSON
+- evento para otra capa del sistema
+
+==================================================
+6. REPRESENTACIÓN INTERPRETABLE DE RUNAS
+==================================================
+
+Cada runa conocida debe tener una “ficha interna” en el sistema con:
+- nombre
+- descripción
+- modalidad (audio)
+- ventana típica
+- rasgos principales esperados
+- relaciones típicas
+- tolerancias
+- clase (conocida)
+- posibles ejemplos asociados
+
+Implementa un formato para estas fichas, por ejemplo YAML o JSON.
+
+==================================================
+7. PIPELINE DE ENTRENAMIENTO
+==================================================
+
+Quiero que el sistema permita crear un dataset propio.
+
+Funciones requeridas:
+- grabar ejemplos etiquetados por el usuario
+- cargar ejemplos desde archivos WAV organizados por carpetas
+- extraer rasgos y construir dataset tabular
+- entrenar clasificador
+- guardar modelo entrenado
+- cargar modelo para inferencia
+
+Estructura sugerida del dataset:
+data/
+  raw/
+    R_IMP/
+    R_SUS/
+    R_DBL/
+    R_ASC/
+    R_OSC/
+  processed/
+  proto_runas/
+  models/
+
+Incluye scripts o comandos para:
+- grabar dataset
+- procesar dataset
+- entrenar modelo
+- correr inferencia en tiempo real
+
+==================================================
+8. CRITERIO DE ESTRUCTURA PARA PROTO-RUNAS
+==================================================
+
+Necesito una lógica explícita, aunque sea inicial, para decidir si algo es “proto-runa” y no solo ruido.
+
+Propón e implementa una puntuación de estructura, por ejemplo basada en:
+- energía suficiente
+- presencia de evento o patrón temporal distinguible
+- estabilidad local suficiente
+- no aleatoriedad total
+- repetición interna parcial
+- periodicidad o pendiente o presencia de picos
+
+Esa puntuación puede llamarse:
+structure_score
+
+Y debe convivir con otra puntuación de novedad:
+novelty_score
+
+Regla orientativa:
+- si structure_score es bajo -> ruido
+- si structure_score es aceptable y confianza de clase conocida es alta -> runa conocida
+- si structure_score es aceptable pero confianza conocida es baja -> proto-runa candidata
+
+Hazlo configurable.
+
+==================================================
+9. MODO TIEMPO REAL
+==================================================
+
+Quiero un modo de inferencia en tiempo real que:
+- escuche continuamente
+- procese ventanas
+- muestre por consola o UI:
+  - timestamp
+  - runa detectada
+  - confianza
+  - structure_score
+  - novelty_score
+  - decisión final
+
+También debe poder:
+- guardar eventos detectados en log JSONL o CSV
+- activar una reacción simple opcional, por ejemplo:
+  - reproducir un beep distinto por runa
+  - imprimir un mensaje
+  - cambiar estado interno
+
+==================================================
+10. INTERFAZ
+==================================================
+
+No necesito una interfaz bonita.
+Puede ser:
+- CLI robusta
+- o una UI local mínima con Streamlit/Tkinter/PySide si lo ves útil
+Pero primero prioriza CLI.
+
+Necesito comandos claros como:
+- record-dataset
+- process-dataset
+- train
+- infer-live
+- infer-file
+- inspect-proto-runas
+
+==================================================
+11. REQUISITOS TÉCNICOS
+==================================================
+
+- Usa Python 3.11+ si es viable.
+- Usa bibliotecas apropiadas para audio y ML.
+- Código modular, comentado y legible.
+- Usa dataclasses o pydantic para estructuras importantes.
+- Incluye manejo de errores.
+- Incluye logging.
+- Incluye archivo requirements.txt o pyproject.toml.
+- Incluye config.yaml con parámetros principales.
+- Incluye tests mínimos para partes clave si es razonable.
+- Evita dependencias innecesariamente pesadas.
+- Si una librería puede causar problemas de instalación, explica alternativa.
+
+==================================================
+12. ENTREGABLES
+==================================================
+
+Quiero que entregues en este orden:
+
+1. Árbol de archivos propuesto
+2. Explicación breve de arquitectura
+3. Diseño de estructuras de datos clave
+4. Código completo por archivos
+5. Archivo de configuración de ejemplo
+6. Instrucciones de instalación
+7. Instrucciones de uso
+8. Limitaciones actuales del sistema
+9. Próximas mejoras sugeridas
+
+==================================================
+13. CRITERIOS DE ACEPTACIÓN
+==================================================
+
+La primera versión se considera aceptable si logra:
+- capturar audio desde micrófono o WAV
+- extraer rasgos consistentes
+- construir representación relacional explícita
+- entrenar un clasificador pequeño con dataset etiquetado
+- distinguir al menos las 5 runas iniciales en condiciones razonables
+- identificar casos ambiguos como proto-runas
+- rechazar ruido básico
+- mostrar resultados interpretables
+
+==================================================
+14. ESTILO DE IMPLEMENTACIÓN
+==================================================
+
+Prefiero una primera versión mínima funcional pero seria.
+No quiero un notebook desordenado.
+Quiero proyecto de software, no demo improvisada.
+
+Primero entrega una versión v0.1 funcional y limpia.
+Después sugiere cómo evolucionarla a:
+- composición de runas
+- detección de Fids
+- feedback acústico
+- medio FSC acústico cerrado
+
+Si necesitas hacer simplificaciones, hazlas, pero explícalas claramente.
+No elimines la representación relacional ni la lógica proto-runa / ruido.
+
+Quiero que extiendas el proyecto del Traductor Acústico FSC incorporando una especificación explícita de la tabla relacional mínima v0.1 y la matemática necesaria para calcular sus campos.
+
+OBJETIVO:
+No quiero que el sistema use solo features crudos. Quiero una estructura intermedia formal, interpretable y alineada con FSC, donde cada observación de audio se convierta en una “tabla relacional” compuesta por:
+1. rasgos continuos,
+2. rasgos discretizados,
+3. relaciones derivadas,
+4. scores estructurales y de novedad,
+5. decisión final del traductor.
+
+==================================================
+1. MODELO CONCEPTUAL
+==================================================
+
+Cada observación corresponde a una ventana temporal de audio W = x(t), t in [t0, t1].
+La ventana debe poder dividirse en subventanas para calcular estabilidad y tendencias temporales.
+
+Una runa acústica no debe definirse como audio crudo, sino como:
+“una configuración relacional temporal de rasgos acústicos medibles, suficientemente estable dentro de una ventana de observación como para distinguirse del ruido y traducirse a una identidad computacional.”
+
+==================================================
+2. IMPLEMENTAR TABLA RELACIONAL V0.1
+==================================================
+
+La tabla relacional de cada observación debe incluir estas secciones:
+
+A. Metadatos
+- observation_id
+- timestamp
+- source_type
+- source_name
+- sample_rate
+- window_start
+- window_end
+- known_label (optional)
+
+B. Rasgos continuos
+- rms_energy
+- peak_amplitude
+- crest_factor
+- zero_crossing_rate
+- dominant_frequency
+- spectral_centroid
+- spectral_bandwidth
+- spectral_rolloff
+- spectral_flatness
+- effective_duration
+- energy_slope
+- frequency_slope
+- peak_count
+- peak_interval
+- energy_stability
+- frequency_stability
+- periodicity_score
+
+C. Rasgos discretizados
+- energy_level
+- duration_class
+- attack_class
+- freq_stability_class
+- energy_stability_class
+- freq_trend_class
+- spectrum_width_class
+- peak_pattern_class
+- periodicity_class
+
+D. Relaciones derivadas
+- peak_gt_rms
+- sustained_energy
+- abrupt_attack
+- stable_frequency
+- rising_frequency
+- double_pulse_detected
+- oscillation_detected
+- monotonic_energy_increase
+- monotonic_frequency_increase
+- internal_repetition_detected
+
+E. Salidas del traductor
+- structure_score
+- novelty_score
+- predicted_class
+- confidence
+- final_decision
+
+==================================================
+3. MATEMÁTICA A IMPLEMENTAR
+==================================================
+
+Implementa o aproxima correctamente estas fórmulas:
+
+1. RMS energy:
+E_rms = sqrt(mean(x^2))
+
+2. Peak amplitude:
+A_max = max(abs(x))
+
+3. Crest factor:
+CF = A_max / (E_rms + eps)
+
+4. Zero-crossing rate:
+proporción de cruces por cero en la ventana
+
+5. Dominant frequency:
+frecuencia del máximo pico espectral vía FFT
+
+6. Spectral centroid:
+sum(f_k * |X_k|) / sum(|X_k|)
+
+7. Spectral bandwidth:
+sqrt(sum((f_k - centroid)^2 * |X_k|) / sum(|X_k|))
+
+8. Spectral rolloff:
+frecuencia por debajo de la cual cae el 85% de la energía espectral
+
+9. Spectral flatness:
+media geométrica / media aritmética del espectro
+
+10. Effective duration:
+duración en la que la energía local supera un umbral configurable relativo al máximo
+
+11. Energy slope:
+pendiente de la energía entre subventanas o regresión lineal simple
+
+12. Frequency slope:
+pendiente de frecuencia dominante entre subventanas o regresión lineal simple
+
+13. Peak count:
+número de picos relevantes en la envolvente de energía
+
+14. Peak interval:
+intervalo entre los dos principales picos si existen
+
+15. Energy stability:
+varianza o desviación estándar de energía entre subventanas
+
+16. Frequency stability:
+varianza o desviación estándar de frecuencia dominante entre subventanas
+
+17. Periodicity score:
+estimación simple basada en autocorrelación normalizada o método robusto equivalente
+
+==================================================
+4. DISCRETIZACIÓN
+==================================================
+
+Implementa funciones configurables para discretizar rasgos continuos a categorías, por ejemplo:
+- energy_level: low/mid/high
+- duration_class: short/medium/long
+- attack_class: abrupt/gradual
+- freq_stability_class: stable/unstable
+- freq_trend_class: up/flat/down
+- peak_pattern_class: none/single/double/multiple
+- periodicity_class: weak/medium/strong
+
+Los umbrales deben estar en config.yaml.
+
+==================================================
+5. PROTOTIPOS DE RUNAS
+==================================================
+
+Representa internamente las 5 runas conocidas mediante prototipos relacionales:
+
+R_IMP:
+- effective_duration baja
+- peak_amplitude alta
+- crest_factor alto
+- peak_count ~ 1
+- abrupt_attack = true
+- sustained_energy = false
+
+R_SUS:
+- effective_duration alta
+- stable_frequency = true
+- sustained_energy = true
+- peak_pattern_class = single o sustained
+- oscillation_detected = false
+
+R_DBL:
+- peak_count = 2
+- peak_interval en rango
+- double_pulse_detected = true
+- abrupt_attack = true
+
+R_ASC:
+- frequency_slope > 0 o energy_slope > 0
+- monotonic_frequency_increase = true o monotonic_energy_increase = true
+- duration media
+
+R_OSC:
+- periodicity_score alto
+- oscillation_detected = true
+- internal_repetition_detected = true
+
+Implementa un formato de ficha para cada runa conocida, por ejemplo YAML o JSON.
+
+==================================================
+6. STRUCTURE SCORE
+==================================================
+
+Implementa una primera versión de structure_score basada en combinación ponderada de sub-scores:
+
+S = w1*sE + w2*sT + w3*sF + w4*sP + w5*sR
+
+donde:
+- sE: energía significativa
+- sT: estructura temporal
+- sF: estructura frecuencial
+- sP: periodicidad o patrón
+- sR: coherencia relacional
+
+Configura pesos y umbrales desde config.yaml.
+Documenta claramente cómo calculas cada sub-score.
+
+==================================================
+7. NOVELTY SCORE
+==================================================
+
+Implementa novelty_score como distancia a prototipos de runas conocidas usando el vector de rasgos continuos normalizados o embedding derivado.
+
+Opciones aceptables:
+- distancia euclídea a centroides
+- distancia Mahalanobis si es viable
+- otro método claro y documentado
+
+Debe ser interpretable y configurable.
+
+==================================================
+8. REGLA DE DECISIÓN
+==================================================
+
+Implementa la lógica:
+
+- si structure_score < threshold_noise -> final_decision = noise
+- si structure_score >= threshold_structure y confidence >= threshold_class -> final_decision = known_rune
+- si structure_score >= threshold_structure y confidence < threshold_class -> final_decision = proto_rune
+
+Guarda proto-runas con:
+- ID
+- tabla relacional completa
+- audio breve si es posible
+- novelty_score
+- timestamp
+
+==================================================
+9. ESTRUCTURAS DE DATOS
+==================================================
+
+Quiero modelos explícitos, por ejemplo con dataclasses o pydantic, para:
+- AudioObservation
+- ContinuousFeatures
+- DiscreteFeatures
+- RelationalFeatures
+- RuneTranslationResult
+- KnownRunePrototype
+- ProtoRuneCandidate
+
+==================================================
+10. ENTREGABLES
+==================================================
+
+Entrega en este orden:
+1. actualización del árbol de archivos
+2. explicación de la capa de tabla relacional
+3. estructuras de datos
+4. implementación del cálculo de todos los rasgos
+5. discretización
+6. relaciones derivadas
+7. structure_score
+8. novelty_score
+9. integración con clasificador
+10. ejemplos de salida JSON
+11. limitaciones y mejoras siguientes
+
+IMPORTANTE:
+No omitas la capa relacional.
+No simplifiques esto a “solo entrenar un clasificador con MFCCs”.
+Si quieres añadir MFCCs como apoyo, perfecto, pero la tabla relacional debe existir explícitamente y ser parte central del sistema.
+
+Quiero que extiendas el proyecto del Traductor Acústico FSC con una capa formal de “Diccionario de Runas y Proto-Runas”.
+
+No quiero una simple lista de etiquetas.
+Quiero un sistema explícito para registrar, almacenar, comparar, versionar, promover y reutilizar runas dentro del paradigma FSC.
+
+==================================================
+1. OBJETIVO
+==================================================
+
+Implementa una capa de diccionario que permita gestionar estas entidades:
+
+- Observation
+- ProtoRuneCandidate
+- KnownRune
+- RunePrototype
+- RuneVariant
+
+El objetivo es que el sistema no solo clasifique observaciones, sino que también pueda:
+- conservar proto-runas novedosas,
+- detectar recurrencia,
+- decidir si una proto-runa puede promoverse a runa formal,
+- distinguir entre nueva runa y variante,
+- mantener historial y trazabilidad.
+
+==================================================
+2. MODELO CONCEPTUAL
+==================================================
+
+Una observación NO es una runa.
+Una runa es una clase validada.
+Una proto-runa es una hipótesis de clase con soporte estructural suficiente, pero aún no validada.
+
+Quiero los siguientes niveles:
+
+- noise
+- structured_event
+- proto_rune_candidate
+- proto_rune_recurrent
+- validated_rune
+- operational_rune
+
+==================================================
+3. ESTRUCTURAS DE DATOS
+==================================================
+
+Implementa modelos explícitos con dataclasses o pydantic para:
+
+1. Observation
+Campos mínimos:
+- observation_id
+- timestamp
+- source_type
+- source_name
+- raw_reference
+- relational_table
+- structure_score
+- novelty_score
+- predicted_class
+- confidence
+- final_decision
+
+2. ProtoRuneCandidate
+Campos mínimos:
+- proto_rune_id
+- creation_timestamp
+- status
+- modality
+- origin_observation_ids
+- support_count
+- recurring_sessions
+- prototype_features
+- prototype_relations
+- mean_structure_score
+- mean_novelty_score
+- stability_estimate
+- recurrence_estimate
+- promotion_candidate
+- notes
+
+3. KnownRune
+Campos mínimos:
+- rune_id
+- name
+- version
+- status
+- modality
+- origin_type (natural / synthetic / hybrid)
+- rune_family
+- short_description
+- formal_definition
+- canonical_prototype
+- feature_ranges
+- relational_signature
+- decision_rules
+- history
+- variant_ids
+- parent_proto_rune_ids
+- usage_stats
+- functional_role (optional)
+
+4. RuneVariant
+Campos mínimos:
+- variant_id
+- parent_rune_id
+- description
+- feature_differences
+- relational_differences
+- support_count
+- status
+
+==================================================
+4. IDENTIFICADORES
+==================================================
+
+Implementa una política clara de IDs:
+- Observation: OBS_...
+- Proto-runa: PR_AUD_0001, etc.
+- Runa conocida: R_AUD_IMP_V1, etc.
+- Variante: RV_R_AUD_IMP_V1_01, etc.
+
+==================================================
+5. ALMACENAMIENTO
+==================================================
+
+Quiero una solución híbrida:
+- definiciones de runas y proto-runas en YAML o JSON legible
+- observaciones y logs en SQLite o formato equivalente
+
+Estructura sugerida:
+dictionary/
+  runes/
+  proto_runes/
+  variants/
+  media/
+  observations/
+
+Si prefieres SQLite para más cosas, puedes hacerlo, pero mantén fichas exportables y legibles.
+
+==================================================
+6. OPERACIONES DEL DICCIONARIO
+==================================================
+
+Implementa funciones o servicios para:
+
+- register_observation(observation)
+- create_or_update_proto_rune(observation)
+- compare_to_known_runes(observation)
+- compare_to_proto_runes(observation)
+- update_proto_rune_support(proto_rune_id, observation_id)
+- evaluate_promotion(proto_rune_id)
+- promote_proto_rune(proto_rune_id, new_rune_metadata)
+- create_variant(parent_rune_id, proto_rune_id or observation_group)
+- deprecate_rune(rune_id)
+- list_dictionary_status()
+- export_rune_card(rune_id)
+
+==================================================
+7. CRITERIOS DE PROMOCIÓN
+==================================================
+
+Implementa una lógica configurable para promover proto-runas a runas conocidas.
+
+Una proto-runa puede promoverse si cumple condiciones como:
+- support_count >= min_support_count
+- recurrence_estimate >= threshold
+- mean_structure_score >= threshold
+- dispersión interna de rasgos <= max_intra_cluster_dispersion
+- coherencia relacional mínima
+- separabilidad suficiente respecto a runas conocidas
+
+Implementa funciones para calcular:
+- centroide de rasgos
+- dispersión intra-clase
+- coherencia relacional
+- distancia a runas conocidas
+
+==================================================
+8. NUEVA RUNA VS VARIANTE
+==================================================
+
+Implementa una regla explícita para decidir si algo nuevo es:
+- una runa nueva
+- o una variante de una runa conocida
+
+Sugerencia:
+- si la distancia relacional es baja pero hay diferencias moderadas en rasgos continuos -> variante
+- si la firma relacional central cambia demasiado -> nueva runa
+
+Documenta claramente el criterio y deja umbrales configurables.
+
+==================================================
+9. HISTORIAL Y TRAZABILIDAD
+==================================================
+
+Cada runa debe conservar:
+- first_seen
+- last_updated
+- parent_proto_rune_ids
+- examples_count
+- sessions_count
+- promotion_history
+- validation_notes
+
+Cada proto-runa debe conservar:
+- qué observaciones la originaron
+- cuántas veces reapareció
+- en qué sesiones
+
+==================================================
+10. MÉTRICAS
+==================================================
+
+Implementa métricas del diccionario, por ejemplo:
+- número total de runas
+- número de proto-runas activas
+- número de variantes
+- tasa de promoción
+- tasa de descarte
+- frecuencia de aparición por runa
+- confianza media por runa
+
+==================================================
+11. FICHAS EXPORTABLES
+==================================================
+
+Cada runa y proto-runa debe poder exportarse a una ficha YAML legible.
+
+Incluye ejemplos reales de:
+- una runa conocida
+- una proto-runa recurrente
+- una variante
+
+==================================================
+12. INTEGRACIÓN
+==================================================
+
+Integra esta capa con el traductor acústico ya diseñado.
+
+Cuando se procese una observación:
+- registrar observation
+- si es known_rune, actualizar stats
+- si es proto_rune, crear o actualizar cluster/candidato
+- si es noise, solo loguear
+
+==================================================
+13. ENTREGABLES
+==================================================
+
+Entrega en este orden:
+1. árbol de archivos actualizado
+2. arquitectura de la capa diccionario
+3. estructuras de datos
+4. política de IDs
+5. almacenamiento
+6. operaciones principales
+7. lógica de promoción
+8. lógica nueva runa vs variante
+9. ejemplos de fichas YAML
+10. integración con el traductor
+11. limitaciones y mejoras futuras
+
+IMPORTANTE:
+No reduzcas esto a una simple base de datos de labels.
+Esto debe comportarse como una capa viva de memoria estructurada del sistema FSC.
+
+Quiero que extiendas el sistema FSC acústico con una capa formal de composición de runas llamada “Fids” (Flux Interference Descriptors).
+
+No quiero que un Fid sea solo una lista de runas.
+Quiero que sea una entidad compuesta con identidad propia, formada por:
+- componentes runales,
+- una relación estructural explícita,
+- restricciones temporales o relacionales,
+- una firma compuesta,
+- y una lógica de validación.
+
+==================================================
+1. OBJETIVO
+==================================================
+
+Implementa una capa capaz de:
+- detectar composiciones candidatas de runas,
+- registrar proto-Fids,
+- validar Fids recurrentes,
+- distinguir entre Fids nuevos y variantes,
+- y almacenar fichas formales de Fids.
+
+==================================================
+2. DEFINICIÓN
+==================================================
+
+Un Fid debe modelarse como:
+F = (R_F, Phi_F)
+
+donde:
+- R_F es el conjunto o secuencia de runas componentes
+- Phi_F es la relación estructural que las conecta
+
+Phi_F puede incluir:
+- precedes
+- overlaps
+- transforms_into
+- co_occurs
+- topological_relation
+- hybrid_relation
+
+==================================================
+3. TIPOS DE FID
+==================================================
+
+Implementa soporte inicial para:
+- sequential
+- simultaneous
+- transitional
+- topological (aunque sea como placeholder estructurado)
+- hybrid
+
+==================================================
+4. ENTIDADES
+==================================================
+
+Implementa estructuras de datos para:
+- RuneEvent
+- ProtoFidCandidate
+- KnownFid
+- FidVariant
+
+RuneEvent debe representar una runa observada en tiempo real con:
+- rune_id
+- timestamp_start
+- timestamp_end
+- confidence
+- source_context
+
+ProtoFidCandidate debe incluir:
+- proto_fid_id
+- fid_type
+- component_runes
+- structural_rule
+- support_count
+- sessions_count
+- fid_score_mean
+- recurrence_estimate
+- status
+
+KnownFid debe incluir:
+- fid_id
+- name
+- version
+- status
+- modality
+- origin_type
+- fid_type
+- components
+- structural_rule
+- compound_signature
+- decision_rules
+- history
+
+==================================================
+5. DETECCIÓN DE CANDIDATOS
+==================================================
+
+A partir del flujo de RuneEvents, detecta composiciones candidatas según reglas como:
+- runa A seguida de runa B dentro de cierta ventana
+- runa A y runa B solapadas
+- transición A => B
+- patrones repetidos
+
+No uses reglas rígidas únicamente.
+Diseña una arquitectura extensible donde se puedan agregar nuevos detectores de composición.
+
+==================================================
+6. PRIMEROS FIDS INICIALES
+==================================================
+
+Implementa ejemplos iniciales como:
+- F_AUD_0001: R_IMP -> R_SUS
+- F_AUD_0002: R_ASC => R_OSC
+- F_AUD_0003: R_SUS + R_OSC
+- F_AUD_0004: R_DBL -> R_DBL
+
+==================================================
+7. FID SCORE
+==================================================
+
+Implementa un score compuesto para candidatos a Fid, por ejemplo:
+Psi = a*Ct + b*Cr + c*Cs + d*Cp
+
+donde:
+- Ct = coherencia temporal
+- Cr = coherencia relacional
+- Cs = estabilidad estadística
+- Cp = recurrencia o poder operativo
+
+Documenta cómo calculas cada término y deja umbrales configurables.
+
+==================================================
+8. PROMOCIÓN
+==================================================
+
+Implementa reglas para promover proto-Fids a Fids conocidos basadas en:
+- support_count
+- consistencia temporal
+- consistencia estructural
+- distinguibilidad respecto a Fids existentes
+- utilidad operativa
+
+==================================================
+9. NUEVO FID VS VARIANTE
+==================================================
+
+Implementa lógica para decidir si una nueva composición es:
+- un Fid nuevo
+- o una variante de uno existente
+
+Prioriza la firma relacional compuesta por encima de pequeñas diferencias numéricas.
+
+==================================================
+10. ALMACENAMIENTO
+==================================================
+
+Extiende el diccionario con:
+dictionary/
+  fids/
+  proto_fids/
+  fid_variants/
+
+Cada Fid y proto-Fid debe poder exportarse a YAML.
+
+==================================================
+11. INTEGRACIÓN
+==================================================
+
+Integra esta capa con el traductor y el diccionario de runas.
+Cuando se detecten RuneEvents:
+- registrar eventos
+- evaluar composición
+- crear/actualizar proto-Fids
+- reconocer Fids conocidos si aplica
+
+==================================================
+12. ENTREGABLES
+==================================================
+
+Entrega en este orden:
+1. árbol de archivos actualizado
+2. arquitectura de la capa Fid
+3. estructuras de datos
+4. detección de candidatos
+5. cálculo de fid_score
+6. promoción
+7. nueva entidad vs variante
+8. ejemplos YAML
+9. integración completa
+10. limitaciones y mejoras futuras
+
+IMPORTANTE:
+No reduzcas Fids a simples secuencias estáticas.
+La relación estructural debe ser una parte explícita de la identidad del Fid.
+
+Quiero que extiendas el sistema FSC acústico con una capa formal de “Gramática Mínima FSC”.
+
+No quiero una gramática de lenguaje natural.
+Quiero una gramática estructural que gobierne cómo runas y Fids pueden:
+- sucederse,
+- coexistir,
+- transformarse,
+- agruparse,
+- y cerrarse como expresiones válidas del sistema.
+
+==================================================
+1. OBJETIVO
+==================================================
+
+Implementa una capa gramatical capaz de:
+- validar composiciones de runas y Fids,
+- puntuar qué tan bien formada está una expresión,
+- distinguir entre secuencias válidas, ambiguas, débiles o inválidas,
+- detectar cierre estructural,
+- y preparar el camino para statements, conversaciones y composiciones más largas.
+
+==================================================
+2. UNIDADES GRAMATICALES
+==================================================
+
+Modela al menos estos niveles:
+- Rune
+- Fid
+- RunePhrase
+- FidExpression
+- FSCStatement
+
+No hace falta implementar conversación completa todavía, pero deja la arquitectura lista.
+
+==================================================
+3. TIPOS FUNCIONALES DE RUNAS
+==================================================
+
+Asigna tipos funcionales iniciales a las runas acústicas:
+
+- R_IMP -> INIT, SIGNAL
+- R_SUS -> STAB, HOLD
+- R_DBL -> MARK, INIT2
+- R_ASC -> TRANS, BUILD
+- R_OSC -> MOD, DYN
+
+Permite que una runa tenga más de un tipo funcional.
+
+==================================================
+4. TIPOS DE REGLAS
+==================================================
+
+Implementa soporte para:
+- sequence rules
+- simultaneity rules
+- transformation rules
+- grouping rules
+- closure rules
+
+Cada regla debe poder ser:
+- hard constraint
+- soft constraint con peso
+
+==================================================
+5. PRIMERAS REGLAS MÍNIMAS
+==================================================
+
+Incluye al menos:
+
+G1: INIT -> STAB
+G2: TRANS -> MOD
+G3: INIT -> TRANS
+G4: MARK -> INIT
+G5: STAB + MOD permitido
+G6: TRANS + MOD permitido
+G7: INIT + INIT restringido o penalizado
+G8: expresión corta termina correctamente si cierra en STAB
+G9: INIT -> TRANS sin resolución queda abierta o incompleta
+
+==================================================
+6. REPRESENTACIÓN DE REGLAS
+==================================================
+
+Cada regla debe tener ficha formal exportable (YAML o JSON), incluyendo:
+- rule_id
+- name
+- version
+- status
+- rule_type
+- hard_constraint
+- weight
+- lhs
+- rhs
+- constraints
+- effect
+- notes
+
+==================================================
+7. VALIDACIÓN DE EXPRESIONES
+==================================================
+
+Implementa un módulo que, dada una secuencia de RuneEvents y/o Fids:
+- construya expresiones candidatas
+- evalúe reglas aplicables
+- determine si la expresión es:
+  - well_formed
+  - weakly_formed
+  - ambiguous
+  - malformed
+  - illegible
+
+==================================================
+8. GRAMMAR SCORE
+==================================================
+
+Implementa un grammar_score, por ejemplo:
+
+G(E) = l1*gs + l2*gt + l3*gc + l4*gh
+
+donde:
+- gs = secuencia válida
+- gt = compatibilidad temporal
+- gc = cierre
+- gh = coherencia jerárquica
+
+Haz pesos configurables.
+Documenta claramente cómo se calcula cada componente.
+
+==================================================
+9. CIERRE
+==================================================
+
+Implementa lógica de cierre mínima.
+Ejemplo:
+- INIT -> STAB puede cerrar expresión básica
+- INIT -> TRANS queda abierta
+- STAB puede actuar como cierre en ciertos contextos
+
+==================================================
+10. AMBIGÜEDAD
+==================================================
+
+Si una secuencia admite varias interpretaciones razonables:
+- conserva varias hipótesis con score
+- o elige la mejor pero registra ambigüedad
+
+No colapses automáticamente todo a una sola lectura sin evidencia suficiente.
+
+==================================================
+11. ALMACENAMIENTO
+==================================================
+
+Extiende la estructura del proyecto con:
+grammar/
+  rules/
+  templates/
+  statements/
+
+Cada regla debe exportarse.
+Las expresiones validadas también deben poder serializarse.
+
+==================================================
+12. INTEGRACIÓN
+==================================================
+
+Integra esta capa con:
+- el traductor de runas
+- el diccionario de runas
+- la capa de Fids
+
+Cuando lleguen RuneEvents:
+- detectar posibles Fids
+- construir expresiones candidatas
+- validar gramática
+- calcular grammar_score
+- marcar cierre o apertura
+
+==================================================
+13. ENTREGABLES
+==================================================
+
+Entrega en este orden:
+1. árbol de archivos actualizado
+2. arquitectura de la capa gramatical
+3. estructuras de datos
+4. tipos funcionales de runas
+5. representación de reglas
+6. validador gramatical
+7. cálculo de grammar_score
+8. lógica de cierre
+9. manejo de ambigüedad
+10. ejemplos YAML
+11. integración con Fids y runas
+12. limitaciones y mejoras futuras
+
+IMPORTANTE:
+No conviertas esto en una gramática textual convencional.
+Debe seguir siendo una gramática estructural de composición FSC.
+
+Quiero que construyas un prototipo serio en Python de un “núcleo gráfico de Fluxtrónica” orientado a ser el primer bloque funcional de una proto-GPU FSC.
+
+NO quiero una GPU completa tradicional.
+Quiero un motor de campo visual 2D, tipo shader/campo dinámico, donde el estado gráfico evoluciona en el tiempo y puede ser modulado por runas y Fids como entidades programáticas.
+
+==================================================
+1. DEFINICIÓN OPERATIVA DE FLUXTRÓNICA
+==================================================
+
+Debes asumir esta definición:
+
+Fluxtrónica = paradigma computacional donde el estado de cálculo se representa mediante patrones dinámicos observables en evolución temporal, no solo mediante bits estáticos.
+
+En esta primera versión:
+- el “medio fluxtrónico” será un campo visual 2D simulado,
+- el estado del sistema será una matriz 2D que evoluciona en el tiempo,
+- las runas y Fids actuarán como programas de inyección y modulación del campo,
+- el resultado final será una secuencia de frames o una animación.
+
+==================================================
+2. OBJETIVO
+==================================================
+
+Construir un motor visual experimental que:
+1. mantenga un campo escalar 2D u(x,y,t),
+2. lo actualice frame a frame mediante una ecuación dinámica discreta,
+3. permita inyectar runas y Fids como eventos programáticos,
+4. traduzca el estado del campo a imagen renderizable,
+5. funcione como el primer bloque funcional de una proto-GPU fluxtrónica.
+
+==================================================
+3. ECUACIÓN BASE DEL CAMPO
+==================================================
+
+Implementa una ecuación discreta de evolución del campo como base del sistema.
+
+Usa esta forma general:
+
+u_{t+1}(x,y) =
+alpha * u_t(x,y)
++ beta * Laplacian(u_t)(x,y)
++ gamma * N(u_t(x,y))
++ eta * S_t(x,y)
+
+donde:
+- alpha = persistencia/memoria
+- beta = difusión espacial
+- gamma = peso de no linealidad
+- N(u) = función no lineal configurable
+- eta = peso de la inyección externa
+- S_t(x,y) = inyección programática desde runas/Fids
+
+Implementa al menos estas no linealidades configurables:
+- tanh(u)
+- u - u^3
+- identidad
+
+Implementa Laplaciano discreto en rejilla 2D con vecinos de Von Neumann o Moore, configurable.
+
+==================================================
+4. REPRESENTACIÓN DEL CAMPO
+==================================================
+
+Representa el campo como una matriz 2D de floats.
+Permite configurar:
+- width
+- height
+- dt
+- boundary conditions:
+  - clamp
+  - wrap
+  - zero padding
+
+==================================================
+5. RUNAS COMO PRIMITIVAS DE INYECCIÓN
+==================================================
+
+Define estas 5 runas como primitivas programáticas que generan mapas S_t(x,y):
+
+5.1 R_IMP
+Pulso gaussiano localizado y breve.
+Forma sugerida:
+A * exp(-((x-x0)^2 + (y-y0)^2) / (2*sigma^2))
+aplicado solo en un frame o una ventana breve.
+
+5.2 R_SUS
+Pulso gaussiano localizado pero sostenido durante varios frames.
+
+5.3 R_ASC
+Inyección con amplitud creciente en el tiempo.
+A(t) = A0 + k*t o forma equivalente configurable.
+
+5.4 R_OSC
+Inyección oscilatoria.
+A * sin(omega*t + phi) * gaussian(x,y)
+
+5.5 R_DBL
+Doble impulso, equivalente a dos R_IMP separados por un gap temporal.
+
+Cada runa debe poder parametrizarse con:
+- x0
+- y0
+- amplitude
+- sigma
+- start_time
+- duration si aplica
+- parámetros extra relevantes
+
+==================================================
+6. FIDS COMO COMPOSICIONES PROGRAMÁTICAS
+==================================================
+
+Implementa Fids como composiciones estructuradas de runas.
+
+Mínimo:
+- F_IMP_SUS = impulso seguido por sostenida
+- F_ASC_OSC = ascenso seguido por oscilación
+- F_SUS_OSC = sostenida modulada por oscilación
+- F_DBL_DBL = doble doble pulso
+
+Cada Fid debe tener:
+- fid_id
+- componentes
+- reglas temporales
+- parámetros agregados
+- función que genere S_t total a partir de sus runas componentes
+
+==================================================
+7. PROGRAMA FLUXTRÓNICO
+==================================================
+
+Implementa una representación explícita de “programa fluxtrónico” en YAML o JSON.
+
+El programa debe incluir:
+- metadatos
+- tamaño de grilla
+- parámetros globales del campo
+- lista de eventos runales o Fids
+- configuración de render
+
+Ejemplo conceptual:
+- en t=10 emitir R_IMP en el centro
+- en t=20 emitir R_SUS
+- en t=60 emitir R_OSC
+- renderizar 120 frames
+
+El motor debe poder cargar un archivo de programa y ejecutarlo.
+
+==================================================
+8. TRADUCTOR DE PROGRAMA A CAMPO
+==================================================
+
+Implementa una capa explícita que traduzca:
+- runa -> primitive injection map
+- Fid -> composición de injection maps
+- programa -> secuencia temporal S_t(x,y)
+
+Quiero que esta capa esté separada del integrador numérico del campo.
+
+==================================================
+9. RENDER
+==================================================
+
+Implementa renderización del campo a imagen.
+
+Mínimo:
+- mapa de escala de grises
+- al menos un mapa de color configurable
+- normalización configurable por frame o global
+- opción de guardar frames PNG
+- opción de exportar animación GIF o MP4 si es viable
+
+La imagen renderizada debe depender del valor u(x,y,t), por ejemplo:
+RGB(x,y,t) = C(u(x,y,t))
+
+==================================================
+10. BUCLE TEMPORAL
+==================================================
+
+Implementa un bucle de simulación que:
+1. calcule S_t desde runas/Fids activos en t,
+2. actualice el campo según la ecuación,
+3. renderice el frame,
+4. opcionalmente guarde métricas del campo.
+
+==================================================
+11. MÉTRICAS DEL CAMPO
+==================================================
+
+Registra por frame algunas métricas, por ejemplo:
+- energía total del campo
+- valor máximo
+- valor medio
+- varianza
+- número de regiones activas (si es viable)
+- estabilidad temporal
+
+Guarda estas métricas en CSV o JSONL.
+
+==================================================
+12. ARQUITECTURA DEL PROYECTO
+==================================================
+
+Quiero una estructura modular con separación clara entre:
+- modelos de runas
+- modelos de Fids
+- parser de programas
+- traductor runa/Fid -> inyección
+- campo dinámico
+- integrador
+- render
+- métricas
+- CLI o interfaz mínima
+
+Antes de dar el código, entrega:
+1. árbol de archivos
+2. explicación breve de cada módulo
+3. flujo de datos del sistema
+
+==================================================
+13. CASOS DE PRUEBA MÍNIMOS
+==================================================
+
+Incluye al menos estos programas de ejemplo:
+
+Caso A:
+Un solo R_IMP en el centro.
+
+Caso B:
+R_IMP seguido por R_SUS.
+
+Caso C:
+R_ASC seguido por R_OSC.
+
+Caso D:
+Dos eventos simultáneos en distintas posiciones.
+
+Caso E:
+Un Fid compuesto que produzca una animación no trivial.
+
+==================================================
+14. REQUISITOS TÉCNICOS
+==================================================
+
+- Python
+- código modular
+- comentado y limpio
+- dataclasses o pydantic para estructuras principales
+- config YAML
+- CLI simple
+- sin frameworks innecesariamente pesados
+- dependencias razonables
+- manejo de errores
+- instrucciones de instalación y ejecución
+
+==================================================
+15. ENTREGABLES
+==================================================
+
+Entrega en este orden:
+1. árbol de archivos
+2. arquitectura del sistema
+3. estructuras de datos principales
+4. implementación del campo dinámico
+5. implementación de runas como primitivas
+6. implementación de Fids
+7. parser de programa fluxtrónico
+8. traductor programa -> S_t
+9. render
+10. métricas
+11. ejemplos de programas YAML/JSON
+12. instrucciones de uso
+13. limitaciones y mejoras futuras
+
+==================================================
+16. IMPORTANTE
+==================================================
+
+No lo reduzcas a una animación arbitraria.
+Debe haber una correspondencia explícita entre:
+- runas/Fids
+- inyección matemática en el campo
+- evolución del campo
+- resultado visual
+
+Esto debe sentirse como el primer bloque funcional de una proto-GPU fluxtrónica, no como un simple generador de efectos visuales.
+
+Quiero que extiendas el proyecto FSC / Fluxtrónica con una capa formal de “semántica visual mínima”, alineada con el motor de campo visual 2D ya definido.
+
+IMPORTANTE:
+No quiero una semántica literaria ni lenguaje natural.
+Quiero una semántica operacional visual: qué hace cada runa y cada Fid dentro del campo, cómo se manifiesta visualmente, qué rol cumple, y cómo debe traducirse a efectos gráficos reproducibles y consistentes.
+
+==================================================
+1. OBJETIVO
+==================================================
+
+Construir una capa semántica visual mínima para runas y Fids, de modo que:
+- cada runa tenga un rol visual explícito,
+- cada Fid tenga una función composicional visual explícita,
+- exista una correspondencia clara entre:
+  a) identidad runal/Fid,
+  b) tipo funcional,
+  c) forma de inyección en el campo,
+  d) efecto esperado en la evolución del campo,
+  e) resultado visual observable.
+
+No quiero que las runas sean solo “efectos bonitos”.
+Quiero que funcionen como unidades visuales con identidad y comportamiento.
+
+==================================================
+2. CONTEXTO CONCEPTUAL
+==================================================
+
+Asume lo siguiente:
+
+- En Fluxtrónica, el cómputo se expresa mediante patrones dinámicos observables.
+- En esta fase, el medio fluxtrónico es un campo visual 2D simulado.
+- Las runas son unidades elementales que modulan el campo.
+- Los Fids son composiciones estructuradas de runas con identidad propia.
+- La semántica visual describe el rol operativo y el efecto visual de esas entidades.
+
+La semántica no reemplaza la gramática.
+La gramática gobierna combinaciones válidas.
+La semántica responde:
+- qué hace esta entidad,
+- qué tipo de transformación o presencia introduce,
+- cómo debe interpretarse visualmente su acción.
+
+==================================================
+3. RUNAS INICIALES
+==================================================
+
+Trabaja con estas 5 runas iniciales ya definidas en el sistema:
+
+- R_IMP
+- R_SUS
+- R_DBL
+- R_ASC
+- R_OSC
+
+Y con sus tipos funcionales iniciales:
+
+- R_IMP -> INIT, SIGNAL
+- R_SUS -> STAB, HOLD
+- R_DBL -> MARK, INIT2
+- R_ASC -> TRANS, BUILD
+- R_OSC -> MOD, DYN
+
+==================================================
+4. DEFINIR SEMÁNTICA VISUAL POR RUNA
+==================================================
+
+Para cada runa quiero que definas, de forma explícita y estructurada:
+
+4.1 Identidad visual
+- qué presencia visual introduce en el campo
+- si su naturaleza es puntual, extendida, oscilatoria, dual, creciente, etc.
+
+4.2 Rol semántico-operativo
+- activación
+- estabilización
+- delimitación
+- crecimiento
+- modulación
+- o equivalente
+
+4.3 Efecto primario sobre el campo
+Ejemplos:
+- aumento localizado súbito
+- persistencia sostenida
+- doble activación separada
+- crecimiento temporal progresivo
+- oscilación periódica
+
+4.4 Efecto secundario visual
+Ejemplos:
+- halo
+- expansión
+- vibración
+- borde
+- pulso residual
+- acumulación
+- disipación
+
+4.5 Firma visual esperada
+Describe qué debería verse si esa runa se ejecuta sola sobre el campo.
+
+4.6 Parámetros semánticamente relevantes
+Por ejemplo:
+- amplitud
+- sigma
+- duración
+- frecuencia
+- fase
+- ritmo
+- crecimiento
+- radio de influencia
+
+4.7 Traducción visual canónica
+Qué representación visual debería usarse como referencia para inspección:
+- flash
+- disco estable
+- anillo
+- gradiente creciente
+- vibración radial
+- doble pulso
+
+==================================================
+5. ESPECIFICACIÓN DETALLADA POR RUNA
+==================================================
+
+Quiero que formalices estas runas con semántica visual clara:
+
+5.1 R_IMP
+Debe modelarse como:
+- activación puntual
+- inyección breve
+- alta saliencia
+- efecto disparador
+Visualmente:
+- flash o pulso localizado
+- posible expansión residual breve
+
+5.2 R_SUS
+Debe modelarse como:
+- estabilización local
+- presencia persistente
+- mantenimiento de energía o intensidad
+Visualmente:
+- región mantenida
+- foco estable
+- área brillante persistente
+
+5.3 R_DBL
+Debe modelarse como:
+- marcación doble
+- señalización en dos tiempos
+- delimitación o énfasis
+Visualmente:
+- doble destello
+- doble onda
+- patrón bimodal
+
+5.4 R_ASC
+Debe modelarse como:
+- construcción progresiva
+- acumulación creciente
+- preparación o transición ascendente
+Visualmente:
+- expansión creciente
+- aumento de intensidad
+- gradiente evolutivo
+
+5.5 R_OSC
+Debe modelarse como:
+- modulación repetitiva
+- vibración interna
+- dinamismo periódico
+Visualmente:
+- pulsación
+- vibración
+- patrón ondulatorio
+
+==================================================
+6. SEMÁNTICA VISUAL DE FIDS
+==================================================
+
+Ahora define semántica visual compuesta para al menos estos Fids:
+
+- F_IMP_SUS
+- F_ASC_OSC
+- F_SUS_OSC
+- F_DBL_DBL
+
+Para cada Fid quiero:
+
+6.1 Identidad visual compuesta
+Qué tipo de fenómeno visual representa la composición.
+
+6.2 Rol semántico compuesto
+Por ejemplo:
+- activación que se estabiliza
+- crecimiento que entra en modulación
+- estabilización modulada
+- marcado repetitivo
+
+6.3 Regla de composición semántica
+Cómo se combinan los significados de las runas componentes.
+
+6.4 Efecto visual esperado
+Qué debería ver un usuario al ejecutar ese Fid.
+
+6.5 Firma dinámica esperada
+Cómo cambia en el tiempo.
+
+==================================================
+7. SALIDA ESTRUCTURADA
+==================================================
+
+Para cada runa y Fid quiero una ficha estructurada exportable, por ejemplo YAML o JSON, incluyendo:
+
+- id
+- nombre
+- tipo
+- roles funcionales
+- semántica operativa
+- firma visual
+- firma temporal
+- parámetros relevantes
+- efectos primarios
+- efectos secundarios
+- visualización canónica
+- notas
+
+==================================================
+8. CAPA DE TRADUCCIÓN SEMÁNTICA
+==================================================
+
+Implementa una capa explícita que traduzca:
+- runa/Fid -> intención visual
+- intención visual -> parámetros de inyección del campo
+- parámetros de inyección -> efecto renderizable
+
+Quiero que esta capa quede separada de:
+- la gramática
+- el integrador numérico
+- el render final
+
+==================================================
+9. COMPATIBILIDAD CON EL SISTEMA EXISTENTE
+==================================================
+
+Integra esta semántica visual con:
+- el diccionario de runas
+- el diccionario de Fids
+- la gramática mínima FSC
+- el motor de campo visual 2D
+
+Cuando una runa o Fid sea ejecutado, el sistema debe poder consultar:
+- su semántica visual
+- su comportamiento canónico
+- sus parámetros por defecto
+- sus restricciones
+
+==================================================
+10. RENDER DE REFERENCIA
+==================================================
+
+Quiero que propongas y estructures un modo “preview semántico” para cada runa/Fid, de modo que:
+- el sistema pueda renderizar un ejemplo canónico,
+- esto sirva como visualización de referencia del diccionario,
+- y también como herramienta de inspección y depuración.
+
+==================================================
+11. ENTREGABLES
+==================================================
+
+Entrega en este orden:
+1. árbol de archivos actualizado
+2. arquitectura de la capa de semántica visual
+3. estructuras de datos
+4. fichas semánticas de las 5 runas
+5. fichas semánticas de los Fids iniciales
+6. traductor semántica -> parámetros del campo
+7. integración con diccionario/gramática/render
+8. ejemplos YAML o JSON
+9. ejemplos de previews semánticos
+10. limitaciones y siguientes mejoras
+
+==================================================
+12. IMPORTANTE
+==================================================
+
+No inventes semántica arbitraria o decorativa.
+La semántica visual debe ser operacional, consistente y útil para cómputo visual fluxtrónico.
+
+Cada runa/Fid debe poder responder estas preguntas:
+- qué hace,
+- cómo afecta el campo,
+- cómo debería verse,
+- cómo se distingue visualmente,
+- cómo se puede reutilizar como unidad composicional.
+
+Quiero que extiendas el proyecto FSC / Fluxtrónica definiendo e implementando el primer “cómputo gráfico concreto” del sistema, reescrito explícitamente en términos fluxtrónicos.
+
+IMPORTANTE:
+No quiero una GPU general todavía.
+Quiero un microbloque funcional tipo GPU, perfectamente definido, matemáticamente explícito y ejecutable por el motor de campo visual 2D ya diseñado.
+
+El objetivo es que el sistema pueda ejecutar un “programa fluxtrónico” concreto y producir un resultado gráfico verificable.
+
+==================================================
+1. OBJETIVO
+==================================================
+
+Definir, formalizar e implementar el primer cómputo gráfico concreto del sistema Fluxtrónico.
+
+Ese cómputo debe:
+- tener una interpretación clara tipo GPU/shader/campo visual,
+- tener ecuaciones explícitas,
+- poder escribirse como programa fluxtrónico,
+- poder ser traducido a runas/Fids/inyecciones,
+- y producir una salida visual reproducible.
+
+==================================================
+2. PRINCIPIO DE DISEÑO
+==================================================
+
+No quiero imitar todavía toda una GPU clásica.
+Quiero empezar por una operación mínima equivalente a un bloque funcional GPU-like.
+
+La operación elegida debe:
+- actuar sobre una grilla 2D,
+- actualizar muchos puntos,
+- tener interpretación visual clara,
+- depender del estado anterior,
+- y poder expresarse como evolución de campo.
+
+==================================================
+3. OPERACIÓN GRÁFICA ELEGIDA
+==================================================
+
+La primera operación concreta será:
+
+“inyección localizada + propagación + estabilización/modulación en un campo visual 2D”
+
+Es decir:
+- se inyecta una o varias primitivas fluxtrónicas,
+- el campo evoluciona por difusión/memoria/no linealidad,
+- el resultado se renderiza como imagen.
+
+Esto debe comportarse como un microshader dinámico o procesador elemental de framebuffer.
+
+==================================================
+4. ECUACIÓN CONCRETA DEL PRIMER CÓMPUTO
+==================================================
+
+Usa como base una ecuación discreta explícita del tipo:
+
+u_{t+1}(x,y) =
+alpha * u_t(x,y)
++ beta * Laplacian(u_t)(x,y)
++ gamma * N(u_t(x,y))
++ eta * S_t(x,y)
+
+Quiero que implementes esto de forma seria y configurable.
+
+Define claramente:
+- alpha: persistencia/memoria
+- beta: difusión espacial
+- gamma: no linealidad
+- eta: peso de inyección
+- S_t(x,y): programa fluxtrónico traducido a mapa de inyección
+
+Implementa y documenta al menos estas no linealidades:
+- identidad
+- tanh(u)
+- u - u^3
+
+Explica para qué sirve cada una y cómo cambia el comportamiento visual.
+
+==================================================
+5. LAPLACIANO DISCRETO
+==================================================
+
+Implementa Laplaciano discreto 2D con al menos estas opciones:
+- vecinos de Von Neumann
+- vecinos de Moore
+
+Documenta claramente la fórmula usada.
+
+Von Neumann sugerido:
+L(u)[i,j] =
+u[i+1,j] + u[i-1,j] + u[i,j+1] + u[i,j-1] - 4*u[i,j]
+
+Deja configurable:
+- tipo de vecindad
+- condiciones de frontera
+
+==================================================
+6. PRIMER PROGRAMA FLUXTRÓNICO CONCRETO
+==================================================
+
+Define formalmente al menos un programa fluxtrónico inicial completo, por ejemplo:
+
+Programa P_VIS_0001:
+- en t=10 emitir R_IMP en el centro
+- en t=20 iniciar R_SUS en el mismo punto
+- opcionalmente en t=40 introducir R_OSC
+- ejecutar durante T frames
+- renderizar la evolución completa
+
+Quiero que este programa se exprese en YAML o JSON.
+
+Debe incluir:
+- parámetros de la rejilla
+- parámetros globales del campo
+- eventos
+- runas/Fids
+- tiempos
+- posiciones
+- amplitudes
+- sigmas
+- duración
+- configuración de render
+
+==================================================
+7. TRADUCCIÓN DEL PROGRAMA A INYECCIÓN
+==================================================
+
+Implementa una capa explícita que traduzca el programa a S_t(x,y).
+
+Cada runa debe convertirse en una primitive injection map.
+
+Ejemplos mínimos:
+
+7.1 R_IMP
+Pulso gaussiano localizado y breve:
+S_IMP(x,y,t) =
+A * exp(-((x-x0)^2 + (y-y0)^2)/(2*sigma^2))
+activo solo en ventana corta
+
+7.2 R_SUS
+Pulso sostenido:
+misma gaussiana, activa en múltiples frames
+
+7.3 R_ASC
+Pulso gaussiano con amplitud creciente:
+A(t) = A0 + k*t
+
+7.4 R_OSC
+Pulso gaussiano oscilatorio:
+A * sin(omega*t + phi) * gaussian(x,y)
+
+7.5 R_DBL
+Dos impulsos separados por un gap
+
+==================================================
+8. PRIMER CÓMPUTO A IMPLEMENTAR
+==================================================
+
+Quiero que implementes exactamente este caso mínimo:
+
+CASO BASE:
+“Pulso que se propaga y luego se estabiliza”
+
+Interpretación fluxtrónica:
+- R_IMP dispara el campo
+- R_SUS sostiene una región
+- el campo responde con difusión y memoria
+- el resultado debe mostrar:
+  - activación localizada
+  - propagación espacial
+  - zona estabilizada posterior
+
+Esto debe ser el primer cómputo oficial del sistema.
+
+==================================================
+9. SEGUNDO CÓMPUTO OPCIONAL
+==================================================
+
+Si la arquitectura queda limpia, prepara un segundo caso:
+
+CASO MODULADO:
+“Crecimiento que deriva en oscilación”
+
+Interpretación:
+- R_ASC construye energía visual
+- R_OSC modula la región activa
+- el campo muestra crecimiento y vibración posterior
+
+==================================================
+10. SALIDA VISUAL
+==================================================
+
+Implementa render del campo a imagen con:
+- escala de grises
+- al menos un colormap
+- normalización configurable
+- exportación de PNG por frame
+- exportación de GIF o MP4 si es razonable
+
+Quiero que se pueda ver claramente el primer cómputo.
+
+==================================================
+11. MÉTRICAS DEL CÓMPUTO
+==================================================
+
+Registra por frame:
+- energía total del campo
+- máximo
+- mínimo
+- media
+- varianza
+- número de regiones activas si es viable
+- evolución temporal de la energía
+
+Guárdalo en CSV o JSONL.
+
+==================================================
+12. CORRESPONDENCIA GPU-LIKE
+==================================================
+
+Explica y deja documentado cómo este primer cómputo se relaciona con una GPU o shader-like processor.
+
+Necesito una sección que diga explícitamente:
+- qué aspecto GPU-like estamos reproduciendo
+- qué NO estamos reproduciendo todavía
+- por qué este bloque sí cuenta como primer núcleo gráfico fluxtrónico
+
+==================================================
+13. ARQUITECTURA
+==================================================
+
+Mantén separación clara entre:
+- programa fluxtrónico
+- parser
+- traductor programa -> S_t
+- integrador del campo
+- render
+- métricas
+
+Antes del código, entrega:
+1. árbol de archivos
+2. arquitectura
+3. flujo de datos
+
+==================================================
+14. CASOS DE PRUEBA
+==================================================
+
+Incluye al menos:
+A. un solo R_IMP
+B. R_IMP + R_SUS
+C. R_IMP + R_SUS + R_OSC
+D. dos eventos en posiciones distintas
+E. un Fid compuesto equivalente a F_IMP_SUS
+
+==================================================
+15. ENTREGABLES
+==================================================
+
+Entrega en este orden:
+1. árbol de archivos actualizado
+2. arquitectura del microbloque gráfico fluxtrónico
+3. ecuaciones implementadas
+4. implementación del campo y Laplaciano
+5. implementación del programa fluxtrónico
+6. traducción a S_t
+7. render
+8. métricas
+9. ejemplos YAML/JSON
+10. explicación GPU-like
+11. limitaciones y próximos pasos
+
+==================================================
+16. IMPORTANTE
+==================================================
+
+No conviertas esto en una animación arbitraria.
+Debe existir correspondencia explícita entre:
+- programa fluxtrónico,
+- runas/Fids,
+- ecuación de evolución,
+- dinámica del campo,
+- salida visual.
+
+Este bloque debe sentirse como el primer cómputo gráfico real del sistema Fluxtrónico.
+
+Quiero que extiendas el proyecto FSC / Fluxtrónica con una capa formal de “semántica programática”, es decir, una especificación explícita de cómo se escribe, interpreta, valida y ejecuta un programa fluxtrónico.
+
+IMPORTANTE:
+No quiero depender solo de YAML como formato de datos.
+Quiero que YAML/JSON sea solo una serialización externa.
+Internamente debe existir un modelo formal de “programa fluxtrónico”, casi como un mini lenguaje o IR (intermediate representation), capaz de expresar:
+- parámetros globales,
+- runas,
+- Fids,
+- eventos temporales,
+- composición,
+- restricciones,
+- y objetivos de ejecución.
+
+==================================================
+1. OBJETIVO
+==================================================
+
+Construir una capa de programación fluxtrónica donde:
+- el usuario o el sistema pueda definir programas fluxtrónicos,
+- esos programas tengan estructura formal,
+- puedan validarse,
+- puedan traducirse a inyecciones sobre el campo,
+- y puedan actuar como la primera forma de “código” dentro de Fluxtrónica.
+
+==================================================
+2. DEFINICIÓN DE PROGRAMA FLUXTRÓNICO
+==================================================
+
+Asume esta definición:
+
+Un programa fluxtrónico es una descripción estructurada de cómo runas y Fids deben ser emitidos, compuestos y modulados en el tiempo sobre un medio fluxtrónico, junto con los parámetros del medio y las condiciones de observación/render.
+
+Más formalmente:
+P = (M, E, C, R, O)
+
+donde:
+- M = parámetros del medio
+- E = eventos runales/Fids
+- C = reglas de composición o constraints
+- R = reglas de render/lectura
+- O = objetivo o intención del programa (opcional pero deseable)
+
+==================================================
+3. CAPAS DEL LENGUAJE
+==================================================
+
+Quiero que el diseño contemple estas capas:
+
+3.1 Capa declarativa externa
+- YAML o JSON
+- legible por humanos
+
+3.2 Capa interna estructurada
+- dataclasses o pydantic
+- AST o IR interna del programa
+
+3.3 Capa ejecutable
+- traducción del IR a secuencia temporal de inyecciones S_t(x,y)
+
+==================================================
+4. ESTRUCTURA FORMAL DEL PROGRAMA
+==================================================
+
+El programa fluxtrónico debe poder contener, como mínimo:
+
+4.1 Metadatos
+- program_id
+- name
+- version
+- author/opcional
+- description
+- tags
+
+4.2 Especificación del medio
+- width
+- height
+- dt
+- total_frames
+- field_equation_parameters
+- boundary_conditions
+- nonlinearity
+- render_mode
+
+4.3 Eventos
+Cada evento puede ser:
+- rune_event
+- fid_event
+
+Y debe contener:
+- event_id
+- type
+- reference_id (rune_id o fid_id)
+- start_time
+- duration
+- x
+- y
+- amplitude
+- sigma
+- phase si aplica
+- frequency si aplica
+- custom_params
+
+4.4 Constraints
+Restricciones o reglas opcionales:
+- no overlap
+- max simultaneous events
+- grammar enforcement
+- closure requirement
+- bounded energy
+- exclusión espacial
+
+4.5 Render spec
+- colormap
+- normalize mode
+- save frames
+- export gif/mp4
+- metrics logging
+
+4.6 Objective / intent
+Campo opcional pero importante:
+- pulse_then_stabilize
+- build_then_modulate
+- dual_source_interference
+- etc.
+
+==================================================
+5. IR / MODELO INTERNO
+==================================================
+
+Quiero que diseñes un IR interno explícito para programas fluxtrónicos.
+No basta con leer YAML a dicts sueltos.
+
+Implementa una representación interna con modelos claros como:
+
+- FluxProgram
+- MediumSpec
+- FieldEquationSpec
+- RuneEventSpec
+- FidEventSpec
+- ConstraintSpec
+- RenderSpec
+- ProgramIntent
+
+Opcional pero deseable:
+- EventReference
+- SpatialTarget
+- TemporalWindow
+- ModulationSpec
+
+==================================================
+6. SEMÁNTICA DE EJECUCIÓN
+==================================================
+
+Define claramente cómo se ejecuta un programa.
+
+Por ejemplo:
+1. se parsea el YAML/JSON
+2. se valida su estructura
+3. se convierte a IR
+4. se expanden Fids en componentes o funciones compuestas
+5. se resuelven constraints
+6. se construye la secuencia temporal S_t(x,y)
+7. se integra la ecuación del campo
+8. se renderiza y se loguea
+
+Quiero esto documentado y modelado en código.
+
+==================================================
+7. RUNAS Y FIDS COMO ENTIDADES PROGRAMÁTICAS
+==================================================
+
+Runas y Fids no deben ser solo etiquetas estáticas.
+Deben poder comportarse como bloques programáticos reutilizables.
+
+Necesito que modeles:
+- invocación de runa
+- invocación de Fid
+- parametrización local
+- override de parámetros por evento
+- composición temporal de eventos
+
+Por ejemplo:
+- usar R_IMP en una posición concreta
+- usar F_IMP_SUS con duración extendida
+- usar R_OSC con frecuencia modificada
+
+==================================================
+8. SEMÁNTICA DE TIEMPO
+==================================================
+
+La dimensión temporal debe estar formalizada.
+
+Implementa y documenta:
+- tiempo absoluto de frame
+- duración
+- ventana de actividad
+- delay
+- gap entre eventos
+- solapamiento permitido o no
+- offset temporal relativo
+
+Deseable:
+poder expresar algo como:
+- iniciar evento B 10 frames después del final de evento A
+- o iniciar evento C solapado al 50% con A
+
+==================================================
+9. COMPOSICIÓN PROGRAMÁTICA
+==================================================
+
+Implementa formas mínimas de composición programática:
+
+9.1 Sequential composition
+A luego B
+
+9.2 Parallel composition
+A y B a la vez
+
+9.3 Delayed composition
+A y luego B con gap definido
+
+9.4 Nested composition
+Fid dentro de programa mayor
+
+9.5 Pattern repetition
+repetir cierto evento n veces o con cierto spacing
+
+Esto puede expresarse con estructuras internas aunque la primera serialización externa siga siendo simple.
+
+==================================================
+10. VALIDACIÓN DEL PROGRAMA
+==================================================
+
+Implementa una capa de validación que detecte:
+- eventos mal formados
+- referencias a runas/Fids inexistentes
+- tiempos inválidos
+- duraciones negativas
+- parámetros fuera de rango
+- violaciones de constraints
+- conflictos de gramática si se activa grammar enforcement
+
+==================================================
+11. COMPILACIÓN A SECUENCIA DE INYECCIONES
+==================================================
+
+Implementa una capa explícita que compile el programa IR a una secuencia temporal de mapas de inyección:
+
+program -> active events by frame -> injection maps -> S_t(x,y)
+
+Esto debe estar claramente separado de:
+- parser
+- validador
+- integrador del campo
+
+==================================================
+12. OBJETIVOS PROGRAMÁTICOS
+==================================================
+
+Quiero que el sistema contemple “intenciones” o “objetivos” de alto nivel, aunque todavía sean simples.
+
+Ejemplos:
+- activate
+- stabilize
+- build
+- modulate
+- interfere
+- repeat_mark
+- pulse_then_stabilize
+- build_then_oscillate
+
+Estos no sustituyen el programa concreto, pero pueden:
+- etiquetarlo,
+- guiar presets,
+- servir luego para autogeneración de programas.
+
+==================================================
+13. PRESETS PROGRAMÁTICOS
+==================================================
+
+Implementa algunos presets o plantillas canónicas, por ejemplo:
+
+Preset 1:
+pulse_then_stabilize
+- R_IMP seguido por R_SUS
+
+Preset 2:
+build_then_modulate
+- R_ASC seguido por R_OSC
+
+Preset 3:
+dual_source_interference
+- dos eventos activos en distintas posiciones
+
+Cada preset debe poder instanciarse con parámetros.
+
+==================================================
+14. EJEMPLOS DE PROGRAMAS
+==================================================
+
+Quiero varios ejemplos completos de programas serializados, mínimo:
+
+A. single_impulse.yaml
+B. impulse_then_sustain.yaml
+C. ascend_then_oscillate.yaml
+D. dual_source.yaml
+E. fid_program.yaml
+
+Y además quiero ver su forma interna IR, aunque sea serializada a JSON para inspección.
+
+==================================================
+15. SALIDA ESTRUCTURADA
+==================================================
+
+Cada programa debe poder:
+- parsearse
+- validarse
+- convertirse a IR
+- inspeccionarse
+- ejecutarse
+- exportar logs y métricas
+
+Opcional pero muy deseable:
+- pretty print del programa
+- dump del IR
+- trace de ejecución por frame
+
+==================================================
+16. INTEGRACIÓN CON EL RESTO DEL SISTEMA
+==================================================
+
+Integra esta capa con:
+- diccionario de runas
+- diccionario de Fids
+- gramática mínima FSC
+- semántica visual
+- motor de campo fluxtrónico
+
+Cuando se invoque una runa/Fid en el programa, el sistema debe:
+- buscar su definición
+- cargar su semántica visual/programática
+- aplicar overrides
+- generar la inyección correspondiente
+
+==================================================
+17. ARQUITECTURA
+==================================================
+
+Mantén separación clara entre:
+- parser
+- IR
+- validador
+- compilador a S_t
+- runtime
+- integración con render
+
+Antes del código, entrega:
+1. árbol de archivos
+2. arquitectura
+3. flujo completo del programa
+
+==================================================
+18. ENTREGABLES
+==================================================
+
+Entrega en este orden:
+1. árbol de archivos actualizado
+2. arquitectura de la capa de semántica programática
+3. estructuras de datos / IR
+4. parser YAML/JSON
+5. validación
+6. composición programática
+7. compilación a S_t
+8. presets
+9. ejemplos completos
+10. integración con el motor visual y el sistema FSC
+11. limitaciones y mejoras futuras
+
+==================================================
+19. IMPORTANTE
+==================================================
+
+No lo conviertas en un simple schema parser.
+Esto debe sentirse como el comienzo de un lenguaje de programación fluxtrónico.
+
+YAML/JSON es solo la superficie.
+Lo importante es que internamente exista un modelo programático claro, validable, componible y ejecutable.
+

@@ -1,0 +1,24 @@
+entity_id: R_OP_ADD
+name: Runa Operador Suma
+entity_type: rune
+roles_functional:
+  - OPERATOR
+  - BRIDGE
+operative_semantics: Marca la concatenacion aditiva entre dos operandos dentro del acumulador.
+visual_signature: Puente tenue entre operandos y centro del carril.
+temporal_signature: Transicion intermedia breve.
+relevant_parameters:
+  slot_count: 6
+  slot_x0: 18
+  slot_pitch: 10
+  lane_y: 70
+  bridge_y: 50
+  amplitude: 0.08
+  sigma: 4.5
+  duration: 8
+primary_effects:
+  - contextualiza la composicion aditiva
+secondary_effects:
+  - estabiliza el puente temporal
+canonical_visualization: arithmetic_add_bridge
+notes: Operador aditivo minimo para la calculadora fluxtronica.

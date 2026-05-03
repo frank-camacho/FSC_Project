@@ -1,0 +1,43 @@
+; Verifica almacenamiento clave-valor y buffers con TTL
+
+; --- KV básico ---
+MOV r0, 42
+STORE "answer", r0
+LOAD r1, "answer"
+ASSERT_EQ r1, 42
+
+; --- ANCHOR con expiración lógica ---
+; Guardamos una clave que expira a los 50 ms de tiempo lógico
+MOV r2, 7
+ANCHOR "temp_key", r2, 0.05
+LOAD r3, "temp_key"
+ASSERT_EQ r3, 7
+
+; Avanzamos el tiempo lógico 60 ms para forzar expiración
+WAIT 10
+WAIT 10
+WAIT 10
+WAIT 10
+WAIT 10
+WAIT 10
+; ~60 ms acumulados (tolerancia por jitter)
+; Tras GC en step() la clave debe desaparecer
+LOAD r4, "temp_key"
+ASSERT_EQ r4, 0
+
+; --- Buffers ---
+; Empujamos una secuencia y la sacamos FIFO
+MOV r5, 100
+MOV r6, 200
+PUSH Q0, r5
+PUSH Q0, r6
+POP r7, Q0         ; r7 = 100
+ASSERT_EQ r7, 100
+POP r7, Q0         ; r7 = 200
+ASSERT_EQ r7, 200
+; buffer vacío -> POP debe devolver 0.0
+POP r7, Q0
+ASSERT_EQ r7, 0
+
+PRINT "OK: KV/ANCHOR/BUF verified"
+HALT

@@ -1,0 +1,27 @@
+variant_id: RV_R_OSC_0001
+parent_rune_id: R_OSC
+description: Variant derived from proto-rune/observation with moderate feature drift.
+feature_differences:
+  rms_energy: 0.11293862938880919
+  peak_amplitude: -0.17999999403953548
+  crest_factor: -0.7862658885172922
+  zero_crossing_rate: -0.005285784074255007
+  dominant_frequency: -22.5
+  spectral_centroid: 248.81014838136127
+  spectral_bandwidth: 832.3407497851554
+  spectral_rolloff: 334.375
+  spectral_flatness: 0.022412905693054208
+  effective_duration: -0.253125
+  energy_slope: 0.00025567093065805837
+  frequency_slope: -9.544061232107698e-15
+  peak_count: -2.0
+  peak_interval: -0.11
+  energy_stability: -0.07939589278073982
+  frequency_stability: -35.0
+  periodicity_score: 0.23047298192977905
+relational_differences:
+  peak_gt_rms:
+    parent: true
+    candidate: false
+support_count: 1
+status: active_variant

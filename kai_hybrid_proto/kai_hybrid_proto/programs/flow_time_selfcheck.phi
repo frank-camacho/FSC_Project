@@ -1,0 +1,27 @@
+; Verifica WAIT/TICK y saltos condicionales
+
+; TS arranca en 0.0 (observable lógico)
+MOV r0, 0
+ASSERT_EQ TS, 0
+
+; WAIT 10 ms -> TS += 0.01 s si realtime=True
+WAIT 10
+; tolerancia: aceptamos 0.0–0.02 por jitter de temporizador
+ASSERT_BETWEEN TS, 0.0, 0.02
+
+; TICK suma 1 ms lógico sin dormir
+TICK
+ASSERT_BETWEEN TS, 0.001, 0.03
+
+; Saltos condicionales
+MOV r1, 5
+MOV r2, 3
+JGT r1, r2, greater
+JMP end
+
+greater:
+ASSERT_GT r1, r2    ; r1 > r2
+
+end:
+PRINT "OK: flow/time verified"
+HALT

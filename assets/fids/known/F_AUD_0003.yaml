@@ -1,0 +1,27 @@
+fid_id: F_AUD_0003
+name: F_SUS_OSC
+version: "1.0"
+status: validated_fid
+modality: audio_visual
+origin_type: hybrid
+fid_type: simultaneous
+components:
+  - R_SUS
+  - R_OSC
+structural_rule:
+  relation: overlaps
+  max_gap: 0.25
+compound_signature:
+  description: Estabilización modulada.
+  expected_dynamics:
+    - foco sostenido
+    - modulación interna
+decision_rules:
+  min_score: 0.65
+history:
+  first_seen: seed
+  notes:
+    - Fid inicial canónico.
+semantic_roles:
+  - STAB
+  - MOD

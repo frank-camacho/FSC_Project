@@ -1,0 +1,27 @@
+; Mapea latencia BLE a amplitud de banda 0 (WAV)
+
+; Config de salida WAV
+MOV r10, 0        ; band
+MOV r11, 440      ; freq (Hz)
+MOV r12, 30       ; bw (Hz)
+
+; Rango LAT (ms) -> AMP
+MOV r13, 40       ; LAT_lo
+MOV r14, 160      ; LAT_hi
+MOV r15, 0.10     ; AMP_lo
+MOV r6,  1.00     ; AMP_hi
+
+LOOP:
+  ; lee latencia desde adaptador BLE
+  BLE.RTT r0
+
+  ; mapeo y acotación
+  MAP   r1, r0, r13, r14, r15, r6
+  CLAMP r1, r1, r15, r6
+
+  ; aplicar al generador de onda
+  WAV.SET r10, r11, r12, r1
+
+  PRINT "LAT=", r0, "AMP=", r1
+  WAIT 20
+  JMP LOOP

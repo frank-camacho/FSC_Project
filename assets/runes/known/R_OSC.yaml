@@ -1,0 +1,57 @@
+rune_id: R_OSC
+name: Runa Oscilante
+description: Evento con modulación periódica perceptible en amplitud o frecuencia.
+modality: audio
+typical_window: 0.55
+expected_features:
+  periodicity_score: 0.75
+  peak_count: 3.0
+canonical_prototype:
+  rms_energy: 0.17
+  peak_amplitude: 0.58
+  crest_factor: 2.20
+  zero_crossing_rate: 0.06
+  dominant_frequency: 460.0
+  spectral_centroid: 760.0
+  spectral_bandwidth: 650.0
+  spectral_rolloff: 1150.0
+  spectral_flatness: 0.24
+  effective_duration: 0.36
+  energy_slope: 0.00
+  frequency_slope: 0.0
+  peak_count: 3.0
+  peak_interval: 0.11
+  energy_stability: 0.08
+  frequency_stability: 35.0
+  periodicity_score: 0.75
+relations_typical:
+  peak_gt_rms: true
+  sustained_energy: true
+  abrupt_attack: false
+  stable_frequency: true
+  rising_frequency: false
+  double_pulse_detected: false
+  oscillation_detected: true
+  monotonic_energy_increase: false
+  monotonic_frequency_increase: false
+  internal_repetition_detected: true
+relational_signature:
+  peak_gt_rms: true
+  sustained_energy: true
+  abrupt_attack: false
+  stable_frequency: true
+  rising_frequency: false
+  double_pulse_detected: false
+  oscillation_detected: true
+  monotonic_energy_increase: false
+  monotonic_frequency_increase: false
+  internal_repetition_detected: true
+tolerances:
+  periodicity_score: 0.20
+  peak_count: 1.5
+functional_role:
+  - MOD
+  - DYN
+examples:
+  - voz_tremula
+  - vibrato_simple

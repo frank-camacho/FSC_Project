@@ -1,0 +1,24 @@
+entity_id: R_NUM_6
+name: Runa Numerica 6
+entity_type: rune
+roles_functional:
+  - OPERAND
+  - COUNT
+operative_semantics: Activa seis slots unitarios consecutivos dentro del acumulador.
+visual_signature: Sexteto de lobos a lo largo del carril de acumulacion.
+temporal_signature: Pulso breve sostenido.
+relevant_parameters:
+  value: 6
+  slot_offset: 0
+  slot_x0: 18
+  slot_pitch: 10
+  lane_y: 70
+  amplitude: 0.42
+  sigma: 2.1
+  duration: 6
+primary_effects:
+  - activa el ancho completo del acumulador
+secondary_effects:
+  - produce la huella maxima del dominio base
+canonical_visualization: arithmetic_unit_six
+notes: Operando maximo de la toolchain aritmetica v0.1.

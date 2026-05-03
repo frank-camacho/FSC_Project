@@ -1,0 +1,37 @@
+INIT:
+  STORE "seq", 0       ; contador en KV
+  MOV r1, 50           ; r1 = intervalo WAIT (ms)
+
+LOOP:
+  ; cargar secuencia a registro válido (r0)
+  LOAD r0, "seq"
+
+  ; (EMIT) placeholder: enviamos el valor r0 (cuando BLE.TX esté enganchado a GATT real)
+  BLE.TX "NUS.RX", r0
+
+  ; esperar al "éter"
+  WAIT r1
+
+  ; (CAPTURE) lee latencia física desde ble_rtt.csv (last_rtt_ms)
+  BLE.RTT r2           ; r2 = LAT
+  LOG LAT, seq=seq, TS
+
+  ; verificación: LAT no NaN/inf y < 5s
+  MOV r3, 5000
+  ASSERT_APPROX r2, r2, 0.0
+  JLT r2, r3, OK
+  PRINT "WARN: LAT > 5s", LAT
+OK:
+  ; EWMA de latencia
+  LOAD r4, "LAT_EW"
+  EWMA r4, r2, 0.2
+  STORE "LAT_EW", r4
+
+  ; ++seq
+  ADD r0, r0, 1
+  STORE "seq", r0
+
+  ; ANCHOR con TTL 2.0s
+  ANCHOR "LAST_LAT", r2, 2.0
+
+  JMP LOOP

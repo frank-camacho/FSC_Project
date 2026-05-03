@@ -1,0 +1,31 @@
+metadata:
+  program_id: PREVIEW_F_IMP_SUS
+  description: Canonical semantic preview for F_IMP_SUS
+grid:
+  width: 96
+  height: 96
+field:
+  frames: 80
+  alpha: 0.94
+  beta: 0.16
+  gamma: 0.08
+  eta: 1.0
+  nonlinearity: tanh
+  laplacian: von_neumann
+  boundary: clamp
+events:
+- entity_id: F_IMP_SUS
+  entity_type: fid
+  start_time: 10
+  params:
+    x0: 48
+    y0: 48
+    amplitude: 2.4
+    sigma: 4.2
+    duration: 1
+    transition_offset: 8
+    secondary_duration: 42
+render:
+  colormap: viridis
+  normalize_mode: global
+  fps: 20

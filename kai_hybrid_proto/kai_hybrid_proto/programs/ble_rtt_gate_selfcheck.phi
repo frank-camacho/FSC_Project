@@ -1,0 +1,44 @@
+; Gating por RTT con umbral y self-check de latencia al vuelo
+; Requiere que el host use un BLEAdapter con rtt_reader() enlazado a ble_rtt.csv
+
+; Parámetros
+MOV r1, 120          ; THRESH_MS = 120 ms
+MOV r2, 0.2          ; EWMA alpha = 0.2
+MOV r3, 1000         ; LOOP_MS = 1000 (cada segundo hacemos un sample lógico)
+
+; Estado
+MOV r0, 0            ; idx / seq
+MOV r4, 0            ; LAT_EW
+
+loop:
+    ; Medición desde adapter -> r5 y OBS.LAT
+    BLE.RTT r5
+    ; EWMA: r4 = r4*(1-a) + r5*a
+    EWMA r4, r5, r2
+    ; KV para inspección fuera de la VM
+    STORE "LAT_LAST", r5
+    STORE "LAT_EW", r4
+
+    ; Gating
+    JLT r4, r1, good
+    ; si no es menor: está lento
+    STORE "ROUTE", 1
+    PRINT "SLOW LAT=", r5
+    JMP cont
+
+good:
+    STORE "ROUTE", 0
+    PRINT "FAST LAT=", r5
+
+cont:
+    ; Autoverificación suave: r4 debe ser positivo y < 2000 ms
+    ASSERT_GT r4, 0
+    ASSERT_LT r4, 2000
+
+    ; ritmo de loop
+    WAIT 50           ; lee ~20 RTX/s a nivel lógico (ajusta a gusto)
+    ADD r0, r0, 1
+    JLT r0, r3, loop  ; ~fin lógico tras 1000 pasos
+
+PRINT "OK: BLE RTT gate verified"
+HALT

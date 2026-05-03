@@ -1,0 +1,45 @@
+; === PhantASM v0 → fASM ===
+MOV r7, 0
+STORE "route", r7
+MOV r4, 0
+STORE "lat_ew", r4
+LOOP:
+WAIT 20.0
+BLE.RTT r0
+LOAD r4, "lat_ew"
+EWMA r4, r0, 0.2
+STORE "lat_ew", r4
+LOAD r7, "route"
+JEQ r7, 0, L_chk1
+JMP L_chk2
+L_chk1:
+JGT r4, 120.0, L_setslow
+JMP L_chk2
+L_setslow:
+MOV r6, 1
+STORE "route", r6
+L_chk2:
+LOAD r7, "route"
+JEQ r7, 1, L_chk3
+JMP L_after
+L_chk3:
+JLT r4, 80.0, L_setfast
+JMP L_after
+L_setfast:
+MOV r6, 0
+STORE "route", r6
+L_after:
+MAP r1, r4, 40.0, 160.0, 0.1, 1.0
+CLAMP r1, r1, 0.1, 1.0
+LOAD r7, "route"
+JEQ r7, 0, L_emit
+JMP L_next
+L_emit:
+MOV r11, 440.0
+MOV r12, 30.0
+WAV.SET 0, r11, r12, r1
+L_next:
+ASSERT_GT r1, 0.0999, "AMP >= 0.1"
+ASSERT_LT r1, 1.0001, "AMP <= 1.0"
+PRINT "LAT=", r0, "EW=", r4, "AMP=", r1
+JMP LOOP

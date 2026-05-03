@@ -1,0 +1,59 @@
+proto_rune_id: PR_AUD_EXAMPLE_0001
+creation_timestamp: '2026-03-17T19:21:33.666252+00:00'
+status: proto_rune_recurrent
+modality: audio
+origin_observation_ids:
+  - OBS_example_0001
+  - OBS_example_0007
+  - OBS_example_0014
+support_count: 3
+recurring_sessions:
+  - session_A
+  - session_B
+prototype_features:
+  rms_energy: 0.28
+  peak_amplitude: 0.40
+  crest_factor: 1.41
+  zero_crossing_rate: 0.055
+  dominant_frequency: 437.5
+  spectral_centroid: 1008.8
+  spectral_bandwidth: 1482.3
+  spectral_rolloff: 1484.3
+  spectral_flatness: 0.26
+  effective_duration: 0.11
+  energy_slope: 0.0003
+  frequency_slope: 0.0
+  peak_count: 1.0
+  peak_interval: 0.0
+  energy_stability: 0.0006
+  frequency_stability: 0.0
+  periodicity_score: 0.98
+prototype_relations:
+  peak_gt_rms: false
+  sustained_energy: true
+  abrupt_attack: false
+  stable_frequency: true
+  rising_frequency: false
+  double_pulse_detected: false
+  oscillation_detected: true
+  monotonic_energy_increase: false
+  monotonic_frequency_increase: false
+  internal_repetition_detected: true
+relation_support:
+  peak_gt_rms: 0
+  sustained_energy: 3
+  abrupt_attack: 0
+  stable_frequency: 3
+  rising_frequency: 0
+  double_pulse_detected: 0
+  oscillation_detected: 3
+  monotonic_energy_increase: 0
+  monotonic_frequency_increase: 0
+  internal_repetition_detected: 3
+mean_structure_score: 0.78
+mean_novelty_score: 0.96
+stability_estimate: 0.08
+recurrence_estimate: 0.66
+promotion_candidate: false
+notes:
+  - Ejemplo ilustrativo de proto-runa recurrente para documentación.

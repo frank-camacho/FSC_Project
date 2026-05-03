@@ -1,0 +1,50 @@
+metadata:
+  program_id: P_VIS_0002
+  description: Crecimiento que deriva en oscilación.
+grid:
+  width: 96
+  height: 96
+field:
+  frames: 120
+  dt: 1.0
+  alpha: 0.78
+  beta: 0.09
+  gamma: 0.24
+  eta: 4.2
+  nonlinearity: cubic
+  laplacian: moore
+  boundary: wrap
+  state_clip: 12.0
+events:
+  - entity_id: R_ASC
+    entity_type: rune
+    start_time: 12
+    params:
+      x0: 48
+      y0: 48
+      amplitude: 0.9
+      sigma: 4.8
+      duration: 34
+      growth_rate: 0.08
+  - entity_id: R_OSC
+    entity_type: rune
+    start_time: 42
+    params:
+      x0: 48
+      y0: 48
+      amplitude: 1.2
+      sigma: 4.6
+      duration: 46
+      omega: 0.62
+      phase: 1.57079632679
+render:
+  colormap: plasma
+  normalize_mode: percentile_clip
+  fps: 20
+  save_frames: true
+  save_gif: true
+  auto_scale: true
+  percentile_low: 1.0
+  percentile_high: 99.0
+  contrast_gain: 1.45
+  visual_gamma: 0.9
